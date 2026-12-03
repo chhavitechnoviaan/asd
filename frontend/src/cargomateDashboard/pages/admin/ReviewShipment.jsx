@@ -2325,7 +2325,7 @@ import {
 
 } from "../../services/shipmentApi";
 
-export default function ReviewShipment({ shipmentId, onClose }) {
+export default function ReviewShipment({ shipmentId, onClose, permissions = null }) {
   const [activeTab, setActiveTab] = useState("Shipment Details");
   const [shipment, setShipment] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -2343,6 +2343,11 @@ export default function ReviewShipment({ shipmentId, onClose }) {
   const [existingInvoice, setExistingInvoice] = useState(null);
   const [showExistingInvoice, setShowExistingInvoice] = useState(false);
   const [invoiceLoading, setInvoiceLoading] = useState(false);
+  const canEdit = permissions === null || permissions?.edit === true;
+  const [paymentOpen,setPaymentOpen]=useState(false);
+  const [payment,setPayment]=useState({method:"Bank Transfer",reference:"",paidAt:new Date().toISOString().slice(0,10),remarks:""});
+  const [payBusy,setPayBusy]=useState(false);
+  const [statusRemarks,setStatusRemarks]=useState("");
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [quotationUpdating, setQuotationUpdating] = useState(false);
@@ -2598,6 +2603,7 @@ export default function ReviewShipment({ shipmentId, onClose }) {
       
       const data = res.data.data || res.data.shipment || res.data;
       
+      if(String(data._id || data.id)!==String(shipmentId)) throw Error("Shipment identity mismatch");
       syncShipmentState(data);
       await Promise.all([fetchExistingQuotation(), fetchExistingInvoice(data)]);
     } catch (err) {
@@ -2761,26 +2767,14 @@ export default function ReviewShipment({ shipmentId, onClose }) {
   const handleStatusChange = async (newStatus) => {
     try {
       setStatusUpdating(true);
-      if (newStatus === "Approved") {
-        await approveShipment(shipmentId);
-      } else if (newStatus === "Rejected") {
-        await rejectShipment(shipmentId, { reason: "Status updated by admin" });
-      } else if (newStatus === "Hold") {
-        await holdShipment(shipmentId);
-      } else {
-        await updateShipment(shipmentId, {
-          workflowStatus: newStatus,
-          approvalStatus: newStatus,
-          shipmentStatus: newStatus,
-        });
-      }
+      await API.patch(`/shipments/${shipmentId}/status`, {status:newStatus,remarks:statusRemarks});
 
       await fetchShipment(true);
       setShowStatusModal(false);
       showToast("success", `Shipment status updated to "${newStatus}"!`);
     } catch (err) {
       console.error("Status update error:", err);
-      showToast("error", "Failed to update shipment status.");
+      showToast("error", err.response?.data?.message || "Failed to update shipment status.");
     } finally {
       setStatusUpdating(false);
     }
@@ -3099,6 +3093,9 @@ const initials =
     //   },
     // }] : []),
     {
+      title: "Update Shipment Status", desc: "Update logistics progress", icon: RefreshCcw, color: "text-teal-700 bg-teal-50 border-teal-200", disabled: !canEdit || statusUpdating, action: () => setShowStatusModal(true),
+    },
+    {
       title: "Refresh Status",
       desc: "Fetch the latest shipment, quotation and invoice status.",
       icon: RefreshCcw,
@@ -3240,11 +3237,12 @@ const initials =
           <div className="px-6 py-3 bg-slate-50/70 border-b border-slate-200/80 grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs shrink-0">
             <div>
               <p className="text-[10px] font-semibold text-slate-400 uppercase">
-                Shipment ID
+                SB / AWB Number
               </p>
               <p className="font-bold text-slate-900 mt-0.5">
-                {shipment.referenceNumber || shipment.sbNumber || "-"}
+                {shipment.sbNumber || "-"}
               </p>
+              <p className="text-slate-500">Reference: {shipment.referenceNumber || "-"}</p>
             </div>
             <div>
               <p className="text-[10px] font-semibold text-slate-400 uppercase">
@@ -3280,7 +3278,7 @@ const initials =
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                   <span className="font-bold text-amber-700">
-                    {currentShipmentStatus}
+                    {shipment.shipmentStatus || "-"}
                   </span>
                 </div>
               </div>
@@ -4166,6 +4164,7 @@ const initials =
         <span>Invoice Status</span>
         <span className="font-semibold text-slate-800">{existingInvoice.status || "-"}</span>
       </div>
+      {canEdit && ["Pending","Overdue"].includes(existingInvoice.status) && <button type="button" className="w-full rounded-lg bg-teal-700 text-white p-2" onClick={()=>setPaymentOpen(true)}>Mark as Paid</button>}
       <div className="flex justify-between border-t border-slate-100 pt-2 font-bold">
         <span className="text-slate-900">Final Invoice Amount</span>
         <span className="text-indigo-600">
@@ -4462,6 +4461,7 @@ const initials =
       )}
 
       {/* CHANGE STATUS DIALOG MODAL */}
+      {paymentOpen && <div className="fixed inset-0 z-[120] bg-slate-900/60 flex items-center justify-center p-4"><form className="bg-white rounded-2xl p-6 w-full max-w-md space-y-3" onSubmit={async e=>{e.preventDefault();setPayBusy(true);try{await API.put(`/trade-invoices/${existingInvoice._id}/status`,{status:"Paid",...payment});setPaymentOpen(false);await fetchShipment(true);showToast("success","Payment recorded");}catch(err){showToast("error",err.response?.data?.message||"Payment failed");}finally{setPayBusy(false);}}}><h3 className="font-semibold text-lg">Record full invoice payment</h3><p>{existingInvoice.invoiceNumber} · {existingInvoice.currency} {existingInvoice.totalAmount||existingInvoice.invoiceValue}</p><p className="text-xs text-slate-500">Confirm only after receiving and verifying payment.</p><label className="block">Method<select className="border rounded w-full p-2" value={payment.method} onChange={e=>setPayment({...payment,method:e.target.value})}>{["Bank Transfer","UPI","Cash","Cheque","Other"].map(m=><option key={m}>{m}</option>)}</select></label><label className="block">Transaction reference<input required={payment.method!=="Cash"} className="border rounded w-full p-2" value={payment.reference} onChange={e=>setPayment({...payment,reference:e.target.value})}/></label><label className="block">Payment date<input required type="date" max={new Date().toISOString().slice(0,10)} className="border rounded w-full p-2" value={payment.paidAt} onChange={e=>setPayment({...payment,paidAt:e.target.value})}/></label><textarea placeholder="Remarks" className="border rounded w-full p-2" value={payment.remarks} onChange={e=>setPayment({...payment,remarks:e.target.value})}/><div className="flex justify-end gap-2"><button type="button" disabled={payBusy} onClick={()=>setPaymentOpen(false)}>Cancel</button><button disabled={payBusy} className="bg-teal-700 text-white rounded p-2">Confirm Payment</button></div></form></div>}
       {showStatusModal && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 backdrop-blur-2xs p-4">
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
@@ -4481,14 +4481,11 @@ const initials =
               Select the new workflow status to update the database and refresh the dashboard:
             </p>
 
+            <p className="text-sm mb-2">Current: {shipment.shipmentStatus}</p><textarea className="border rounded w-full p-2 mb-2" placeholder="Remarks" value={statusRemarks} onChange={e=>setStatusRemarks(e.target.value)}/>
             <div className="space-y-2">
-              {[
-                { label: "Pending Review", color: "text-amber-700 bg-amber-50" },
-                { label: "Quotation Sent", color: "text-purple-700 bg-purple-50" },
-                { label: "Approved", color: "text-emerald-700 bg-emerald-50" },
-                { label: "Hold", color: "text-orange-700 bg-orange-50" },
-                { label: "Rejected", color: "text-rose-700 bg-rose-50" },
-              ].map((st) => (
+              {(({
+                Draft:["Submitted"],Submitted:["Approved"],"Pending Admin Approval":["Approved"],Approved:["Carrier Assigned"],"Carrier Assigned":["Pickup Scheduled"],"Pickup Scheduled":["Picked Up"],"Picked Up":["Warehouse Received"],"Warehouse Received":["Customs Documentation"],"Customs Documentation":["Customs Clearance"],"Customs Clearance":["In Transit"],"In Transit":["Arrived at Destination"],"Arrived at Destination":["Out for Delivery"],"Out for Delivery":["Delivered"],Delivered:["Closed"]
+              })[shipment.shipmentStatus]||[]).map(label=>({label,color:"text-teal-700 bg-teal-50"})).map((st) => (
                 <button
                   key={st.label}
                   disabled={statusUpdating}

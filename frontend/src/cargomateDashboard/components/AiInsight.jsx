@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { useEffect } from "react";
 import { Globe, Zap, TrendingUp, Wifi, ShoppingCart, DollarSign, ArrowUpRight } from "lucide-react";
 
 const insights = [
@@ -54,9 +56,10 @@ const insights = [
 ];
 
 export default function AIInsights({ onClose }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"> 
-    <div className="w-full max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-4 sm:p-6">
+  useEffect(()=>{const old=document.body.style.overflow;document.body.style.overflow="hidden";const key=e=>{if(e.key==="Escape")onClose?.()};document.addEventListener("keydown",key);return()=>{document.body.style.overflow=old;document.removeEventListener("keydown",key)}},[onClose]);
+  return createPortal(
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/60 p-4" onClick={onClose}> 
+    <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto mx-auto bg-white rounded-2xl shadow-xl p-4 sm:p-6" onClick={e=>e.stopPropagation()} data-modal="insights">
       <div className="flex items-start justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
@@ -67,7 +70,7 @@ export default function AIInsights({ onClose }) {
             <p className="text-sm text-gray-500">Key insights and recommendations</p>
           </div>
         </div>
-        <span className="text-xs font-medium text-green-600">Active</span>
+        <span className="text-xs font-medium text-green-600">Illustrative data</span>
       </div>
 
       <div className="space-y-3">
@@ -106,6 +109,6 @@ export default function AIInsights({ onClose }) {
           Close
         </button>
       </div>
-    </div></div>
+    </div></div>, document.body
   );
 }

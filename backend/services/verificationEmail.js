@@ -22,7 +22,7 @@ async function sendSystemEmail(to,subject,text){
  const config=await getVerificationSettings(),smtp=config.smtp||{};
  if(!smtp.host||!smtp.username||!smtp.password) throw Object.assign(Error("SMTP is not configured"),{status:503});
  const transport=makeTransport(smtp);
- try { return await transport.sendMail({from:process.env.SMTP_FROM||smtp.username,to,subject,text}); }
+ try { return await transport.sendMail({from:{name:smtp.fromName||"ASD CargoMate",address:smtp.fromEmail||process.env.SMTP_FROM_EMAIL||process.env.SMTP_FROM||smtp.username},to,subject,text}); }
  finally {transport.close();}
 }
 async function testSmtpConnection(){
@@ -57,7 +57,7 @@ async function sendVerificationEmail(account, config) {
   await account.save();
   try {
     await transport.sendMail({
-      from: process.env.SMTP_FROM || smtp.username,
+      from: {name:smtp.fromName||"ASD CargoMate",address:smtp.fromEmail||process.env.SMTP_FROM_EMAIL||process.env.SMTP_FROM||smtp.username},
       to: account.email,
       subject: "Verify your CargoMate email address",
       text: `Verify your CargoMate email by opening this link (expires in 30 minutes): ${url}`,

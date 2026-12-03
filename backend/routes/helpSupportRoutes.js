@@ -83,6 +83,7 @@ router.get("/ticket/:id", protect, controller.getTicket);
 const replyUpload = require("../middleware/supportReplyUpload");
 router.post("/ticket/:id/reply", protect, replyUpload.single("attachment"), controller.replyTicket);
 router.get("/ticket/:id/reply/:replyId/attachment", protect, controller.downloadReplyAttachment);
+router.get("/ticket/:id/attachment", protect, controller.downloadReplyAttachment);
 router.put("/ticket/:id/status", protect, controller.updateTicketStatus);
 
 router.get("/articles", protect, controller.getArticles);

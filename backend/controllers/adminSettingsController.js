@@ -242,6 +242,7 @@ exports.updateEmailSMS = asyncHandler(async (req, res) => {
         
         if (smtp) {
             const clean={...smtp};
+            if(clean.fromEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.fromEmail)) return res.status(400).json({message:"Invalid From Email"});
             if(!clean.password) delete clean.password;else clean.password=encrypt(clean.password);
             Object.assign(settings.emailSms.smtp, clean);
         }

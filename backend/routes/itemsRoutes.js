@@ -5,6 +5,8 @@ const catCtrl = require("../controllers/masterController");
 const { protect, adminOnly } = require("../middleware/authMiddleware");
 router.get("/categories", catCtrl.getCategories);
 router.post("/categories",  protect, adminOnly, catCtrl.createCategory);
+router.put("/categories/:id", protect, adminOnly, catCtrl.updateCategory);
+router.delete("/categories/:id", protect, adminOnly, catCtrl.deleteCategory);
 router.get("/items/:categoryId", itemCtrl.getItems);
 router.post("/items", protect, adminOnly, itemCtrl.createItem);
 router.put("/items/:id", protect, adminOnly, itemCtrl.updateItem);

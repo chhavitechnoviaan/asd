@@ -146,10 +146,7 @@ export default function PricingPlans({
       yearly: price,
       icon: Check,
       tagline: plan.description || "CargoMate AI plan",
-      features: features.map(
-        ([key, value]) =>
-          `${labels[key] || key}: ${value}/month`
-      ),
+      features: [...features.map(([key, value]) => `${labels[key] || key}: ${value}/${plan.planType === "yearly" ? "year" : "month"}`), ...(plan.features || [])],
     };
 
     return (
@@ -233,7 +230,7 @@ export default function PricingPlans({
                       <strong className="font-semibold text-[#2563EB]">
                         {value}
                       </strong>
-                      /month
+                      /{plan.planType === "yearly" ? "year" : "month"}
                     </span>
                   </li>
                 ))
@@ -242,6 +239,7 @@ export default function PricingPlans({
                   Contact us for plan features.
                 </li>
               )}
+              {(plan.features || []).map((label, i) => <li key={`extra-${i}`} className="text-xs text-slate-600">✓ {label}</li>)}
             </ul>
           </div>
 

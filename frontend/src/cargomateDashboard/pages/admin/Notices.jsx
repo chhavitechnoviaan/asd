@@ -3208,7 +3208,8 @@ export default function NoticesSection({ mode: parentMode, setMode: setParentMod
                   </div>
                   <button
                     type="button"
-                    className="bg-[#00897B] hover:bg-[#00796B] text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow-xs shrink-0 cursor-default"
+                    onClick={()=>setPreviewModalNotice({...form,image:preview||form.image})}
+                    className="bg-[#00897B] hover:bg-[#00796B] text-white text-xs font-semibold px-4 py-1.5 rounded-lg shadow-xs shrink-0"
                   >
                     View
                   </button>

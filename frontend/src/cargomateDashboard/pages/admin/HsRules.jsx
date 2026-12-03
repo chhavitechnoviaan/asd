@@ -1,3 +1,6 @@
+import {createPortal} from "react-dom";
+import HsMasterManager from "./HsMasterManager";
+import HsCountryCompliance from "./HsCountryCompliance";
 import { useState, useRef } from "react";
 import {
   FaPlus, FaMagnifyingGlass, FaPen, FaFileImport, FaPaperPlane,
@@ -123,6 +126,7 @@ const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
   return (
     <div className="min-h-screen bg-gray-50 p-1 sm:p-1">
       <div className="max-w-6xl mx-auto">
+
         {/* <div className="flex items-start justify-between mb-2"> */}
           <div className="mb-6 flex w-full items-center justify-end ">
           {/* <div>
@@ -215,28 +219,29 @@ const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
   );
 }
 
-function AddHSCodePage({ onCancel, editData, onSuccess}) {
+function AddHSCodePage({ onCancel, editData, onSuccess, masterPermissions, countryPermissions}) {
   const csvRef = useRef();
   const [showSavedBanner, setShowSavedBanner] = useState(false);
   const [categories, setCategories] = useState([]);
   const [industries, setIndustries] = useState([]);
+  const [showMaster,setShowMaster]=useState(false);
   
   const [form, setForm] = useState({
-    hsCodeNumber: "878686768768",
+    hsCodeNumber: "",
     productDesc: "",
     productName: "",
     productCategories: "",
-    countries: ["India", "UAE"],
+    countries: [],
     industry: "",
     riskLevel: "",
     status: true,
-    importDuty: "5.00",
-    exportDuty: "5.00",
-    gstTax: "18.00",
+    importDuty: "",
+    exportDuty: "",
+    gstTax: "",
     customsClearanceTime: "2-3 days",
     tradeVolumeLevel: "High",
-    restrictedItem: true,
-    licenseRequired: true,
+    restrictedItem: false,
+    licenseRequired: false,
   });
 
   const set = (key, val) => setForm(p => ({ ...p, [key]: val }));
@@ -319,7 +324,7 @@ function AddHSCodePage({ onCancel, editData, onSuccess}) {
   const fetchCategories = async () => {
     try {
       const res = await API.get("/master/categories"); // ✅ correct API
-      setCategories(res.data.data || []);
+      setCategories((res.data.data || []).filter(x=>x.key!=="industry" && (x.status!=="inactive" || x._id===editData?.category?._id)));
     } catch (err) {
       console.log(err);
     }
@@ -348,7 +353,7 @@ console.log("INDUSTRY ID:", form.industry);
 console.log("ALL CATEGORIES:", res.data.data);
 console.log("FOUND INDUSTRY CATEGORY:", industryCategory);// ✅ CHECK
   
-      setIndustries(itemsRes.data.data || []);
+      setIndustries((itemsRes.data.data || []).filter(x=>x.status!=="inactive" || x._id===editData?.industry?._id));
   
     } catch (err) {
       console.log(err);
@@ -358,6 +363,7 @@ console.log("FOUND INDUSTRY CATEGORY:", industryCategory);// ✅ CHECK
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
       <div className="max-w-6xl mx-auto">
+        {showMaster&&createPortal(<div className="fixed inset-0 z-[9999] bg-slate-900/60 flex items-center justify-center p-4"><div className="bg-white rounded-xl p-4 max-w-4xl w-full max-h-[90vh] overflow-auto"><button type="button" className="float-right text-teal-700" onClick={()=>setShowMaster(false)}>Close</button><HsMasterManager permissions={masterPermissions} onChange={()=>{fetchCategories();fetchIndustries();}}/></div></div>,document.body)}
 
         <div className="flex  flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
@@ -433,7 +439,7 @@ console.log("FOUND INDUSTRY CATEGORY:", industryCategory);// ✅ CHECK
     </option>
   ))}
 </select>
-                  <p className="text-xs text-gray-400 mt-1">Search and select product category</p>
+                  <button type="button" className="text-teal-700 text-xs" onClick={()=>setShowMaster(v=>!v)}>+ Manage Product Categories</button>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">Risk Level</label>
@@ -459,7 +465,7 @@ console.log("FOUND INDUSTRY CATEGORY:", industryCategory);// ✅ CHECK
     </option>
   ))}
 </select>
-                  <p className="text-xs text-gray-400 mt-1">Choose applicable Industry</p>
+                  <button type="button" className="text-teal-700 text-xs" onClick={()=>setShowMaster(v=>!v)}>+ Manage Industries</button>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">Status</label>
@@ -570,55 +576,8 @@ console.log("FOUND INDUSTRY CATEGORY:", industryCategory);// ✅ CHECK
               </div>
             </div>
 
-            {/* SECTION 4 - Country Rules & Compliance */}
-            <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 shadow-sm">
-              <h2 className="text-sm font-semibold text-gray-800 mb-4">Country Rules & Compliance</h2>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[600px]">
-                  <thead>
-                    <tr className="bg-gray-50">
-                      <th className="text-left text-xs font-semibold text-gray-500 px-3 py-3 rounded-l-xl">Country</th>
-                      {/* <th className="text-left text-xs font-semibold text-gray-500 px-3 py-3 rounded-l-xl">Hs code</th>
-                      <th className="text-left text-xs font-semibold text-gray-500 px-3 py-3 rounded-l-xl">Origin country</th>
-                      <th className="text-left text-xs font-semibold text-gray-500 px-3 py-3 rounded-l-xl">Destination country</th> */}
-                      
+            <HsCountryCompliance permissions={countryPermissions} hsCode={form.hsCodeNumber} saved={Boolean(editData && editData.hsCode===form.hsCodeNumber)}/>
 
-                      <th className="text-left text-xs font-semibold text-gray-500 px-3 py-3">Import Status</th>
-                      <th className="text-left text-xs font-semibold text-gray-500 px-3 py-3">Required Documents</th>
-                      <th className="text-left text-xs font-semibold text-gray-500 px-3 py-3">Restrictions</th>
-                      <th className="text-left text-xs font-semibold text-gray-500 px-3 py-3">Last Updated</th>
-                      <th className="text-right text-xs font-semibold text-gray-500 px-3 py-3 rounded-r-xl">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {countryRules.map((c, i) => (
-                      <tr key={c.country} className="border-t border-gray-100">
-                        <td className="text-sm text-gray-700 px-3 py-3">{c.country}</td>
-                          {/* <td className="text-sm text-gray-700 px-3 py-3">-</td>
-                          <td className="text-sm text-gray-700 px-3 py-3">-</td>
-                          <td className="text-sm text-gray-700 px-3 py-3">-</td> */}
-                        <td className="px-3 py-3">
-                          <span className={`text-xs px-2.5 py-1 rounded-lg font-medium ${c.statusColor}`}>{c.status}</span>
-                        </td>
-                        <td className="text-xs text-gray-500 px-3 py-3 max-w-[160px]">{c.docs}</td>
-                        <td className="text-xs text-gray-500 px-3 py-3">{c.restriction}</td>
-                        <td className="text-xs text-gray-500 px-3 py-3 whitespace-nowrap">{c.updated}</td>
-                        <td className="text-right px-3 py-3">
-                          <ActionMenu
-                            onView={() => console.log("View country rule", c)}
-                            onDelete={() => console.log("Delete country rule", c)}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="flex items-center justify-between mt-3 px-1">
-                <p className="text-xs text-gray-400">Showing 4 of 4 countries</p>
-                <button className="text-xs text-teal-500 hover:text-teal-600 font-medium">View all</button>
-              </div>
-            </div>
             
               {/* <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 shadow-sm">
               <h2 className="text-sm font-semibold text-gray-800 mb-4">Incentives Rules</h2>
@@ -684,7 +643,7 @@ console.log("FOUND INDUSTRY CATEGORY:", industryCategory);// ✅ CHECK
   );
 }
 
-export default function HSRules({ permissions = null }) {
+export default function HSRules({ permissions = null, masterPermissions = null, countryPermissions = null }) {
   const can = (action) => permissions === null || permissions?.[action] === true;
   const [showAdd, setShowAdd] = useState(false);
   const [editData, setEditData] = useState(null);
@@ -695,6 +654,8 @@ export default function HSRules({ permissions = null }) {
   return showAdd && (editData ? can("edit") : can("add")) ? (
     <AddHSCodePage
     editData={editData}
+    masterPermissions={masterPermissions}
+    countryPermissions={countryPermissions}
     onCancel={() => {
       setShowAdd(false);
       setEditData(null);

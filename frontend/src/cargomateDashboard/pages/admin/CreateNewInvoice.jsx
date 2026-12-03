@@ -1,3 +1,4 @@
+import { numberToWords } from "../../utils/numberToWords";
 import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 
 // mahima code //
@@ -59,34 +60,6 @@ const toNumber = (value) => {
 };
 
 
-const numberToWords = (value) => {
-  const n = Math.round(toNumber(value));
-  if (n === 0) return "Zero Rupees Only";
-  if (n < 0) return `Minus ${numberToWords(Math.abs(n))}`;
-
-  const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
-  const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
-  const belowThousand = (num) => {
-    let out = "";
-    if (num >= 100) out += `${ones[Math.floor(num / 100)]} Hundred `;
-    num %= 100;
-    if (num >= 20) out += `${tens[Math.floor(num / 10)]} `;
-    else if (num > 0) out += `${ones[num]} `;
-    return out.trim();
-  };
-
-  let num = n;
-  const parts = [];
-  const crore = Math.floor(num / 10000000); num %= 10000000;
-  const lakh = Math.floor(num / 100000); num %= 100000;
-  const thousand = Math.floor(num / 1000); num %= 1000;
-  if (crore) parts.push(`${belowThousand(crore)} Crore`);
-  if (lakh) parts.push(`${belowThousand(lakh)} Lakh`);
-  if (thousand) parts.push(`${belowThousand(thousand)} Thousand`);
-  if (num) parts.push(belowThousand(num));
-  return `${parts.join(" ")} Rupees Only`;
-};
-
 const readValue = (...values) =>
   values.find((value) => value !== undefined && value !== null && value !== "") ?? "";
 
@@ -114,9 +87,9 @@ export default function CreateNewInvoice({
     consigneeName: "",
     consigneeAddress: "",
 
-    companyName: "ASD LOGISTICS",
-    companyAddress: "Venkata Sai Nilayam, House No. 21-59/10, Huda Colony, R.B. Nagar, Shamshabad, Hyderabad - 501218",
-    companyEmail: "asdlogistics1278@gmail.com",
+    companyName: "ASD LOGISTICS PVT LTD",
+    companyAddress: "VENKATA SAI NILAYAM, H N.21-59/10, GR & 1ST FLOOR, HUDA COLONY, STREET NO.5, R.B. NAGAR, SHAMSHABAD, HYDERABAD - 501218.",
+    companyEmail: "support@asdcargomate.com",
     companyPhone: "",
     gstin: "36AIDPD5495R1ZL",
     pan: "AIDPD5495R",
@@ -282,16 +255,19 @@ export default function CreateNewInvoice({
       invoiceNumber: prev.invoiceNumber,
 
       billTo:
-        importer?.companyName ||
-        importer?.name ||
         quotation?.billTo ||
+        shipment?.b2bCompanyId?.company ||
+        shipment?.userId?.companyName ||
         exporter?.companyName ||
+        exporter?.name ||
         "",
 
       address:
-        importer?.address ||
-        importer?.fullAddress ||
         quotation?.address ||
+        shipment?.b2bCompanyId?.location?.address ||
+        shipment?.userId?.address ||
+        exporter?.address ||
+        exporter?.fullAddress ||
         "",
 
       currency:
@@ -301,10 +277,10 @@ export default function CreateNewInvoice({
         "INR",
 
       consigneeName: readValue(
-        consignee?.companyName, consignee?.name, quotation?.consigneeName
+        quotation?.consigneeName, consignee?.companyName, consignee?.name
       ),
       consigneeAddress: readValue(
-        consignee?.address, consignee?.fullAddress, quotation?.consigneeAddress
+        quotation?.consigneeAddress, consignee?.address, consignee?.fullAddress
       ),
 
       awbNumber: readValue(shipment?.awbNumber, tracking?.awbNumber, shipmentDetails?.awbNumber),
@@ -377,6 +353,7 @@ export default function CreateNewInvoice({
   ================================= */
 
   const startEdit = (item) => {
+    if (quotation) return;
     setEditingId(item.id);
 
     setEditValues({
@@ -415,6 +392,7 @@ export default function CreateNewInvoice({
   };
 
   const deleteItem = (id) => {
+    if (quotation) return;
     setItems((prev) =>
       prev.filter((item) => item.id !== id)
     );
@@ -431,15 +409,11 @@ export default function CreateNewInvoice({
     return sum + qty * unitPrice;
   }, 0);
 
-  const freightCharges = toNumber(form.freightCharges);
+  const freightCharges = 0;
 
-  const insuranceCharges = toNumber(
-    form.insuranceCharges
-  );
+  const insuranceCharges = 0;
 
-  const handlingCharges = toNumber(
-    form.handlingCharges
-  );
+  const handlingCharges = 0;
 
   const discount = toNumber(form.discount);
 
@@ -465,20 +439,20 @@ export default function CreateNewInvoice({
     GST
   */
 
-  const cgst = taxable * 0.09;
+  const tax = Number(quotation?.tax || 0);
+  const cgst = quotation?.gstType === "split" ? Math.round(tax*50)/100 : 0;
 
-  const sgst = taxable * 0.09;
+  const sgst = quotation?.gstType === "split" ? tax-cgst : 0;
 
   /*
     Final Total
   */
 
-  const roundOff = toNumber(form.roundOff);
+  const roundOff = 0;
 
   const total =
     taxable +
-    cgst +
-    sgst +
+    tax +
     roundOff;
 
   const amountInWords = numberToWords(total);
@@ -698,8 +672,8 @@ export default function CreateNewInvoice({
         cgst: toNumber(cgst),
       
         sgst: toNumber(sgst),
-        igst: 0,
-        totalTax: toNumber(cgst + sgst),
+        igst: quotation?.gstType === "igst" ? tax : 0,
+        totalTax: tax,
         roundOff: toNumber(roundOff),
         amountInWords,
 
@@ -818,7 +792,7 @@ export default function CreateNewInvoice({
                   </div>
                   <div>
                     <label className={labelClass}>Currency</label>
-                    <input value={form.currency} onChange={handleChange("currency")} className={inputClass} />
+                    <input value={form.currency} readOnly className={inputClass} />
                   </div>
                   <div>
                     <label className={labelClass}>Bill To *</label>
@@ -943,11 +917,11 @@ export default function CreateNewInvoice({
                             {isEditing ? (
                               <button type="button" onClick={() => saveEdit(item.id)} className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100">Save</button>
                             ) : (
-                              <button type="button" onClick={() => startEdit(item)} aria-label="Edit item" className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-[#24496b]">
+                              <button type="button" onClick={() => startEdit(item)} disabled={!!quotation} aria-label="Edit item" className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-[#24496b]">
                                 <Pencil className="h-4 w-4" />
                               </button>
                             )}
-                            <button type="button" onClick={() => deleteItem(item.id)} aria-label="Delete item" className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600">
+                            <button type="button" onClick={() => deleteItem(item.id)} disabled={!!quotation} aria-label="Delete item" className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600">
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
@@ -996,23 +970,23 @@ export default function CreateNewInvoice({
                 <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4 sm:p-6">
                   <div>
                     <label className={labelClass}>Freight Charges</label>
-                    <input type="number" value={form.freightCharges} onChange={handleChange("freightCharges")} className={inputClass} />
+                    <input type="number" value={form.freightCharges} readOnly className={inputClass} />
                   </div>
                   <div>
                     <label className={labelClass}>Insurance Charges</label>
-                    <input type="number" value={form.insuranceCharges} onChange={handleChange("insuranceCharges")} className={inputClass} />
+                    <input type="number" value={form.insuranceCharges} readOnly className={inputClass} />
                   </div>
                   <div>
                     <label className={labelClass}>Handling Charges</label>
-                    <input type="number" value={form.handlingCharges} onChange={handleChange("handlingCharges")} className={inputClass} />
+                    <input type="number" value={form.handlingCharges} readOnly className={inputClass} />
                   </div>
                   <div>
                     <label className={labelClass}>Discount</label>
-                    <input type="number" value={form.discount} onChange={handleChange("discount")} className={inputClass} />
+                    <input type="number" value={form.discount} readOnly className={inputClass} />
                   </div>
                   <div>
                     <label className={labelClass}>Round Off</label>
-                    <input type="number" step="0.01" value={form.roundOff} onChange={handleChange("roundOff")} className={inputClass} />
+                    <input type="number" step="0.01" value={form.roundOff} readOnly className={inputClass} />
                   </div>
                   <div className="sm:col-span-2 lg:col-span-4">
                     <label className={labelClass}>Notes to Customer</label>
@@ -1061,17 +1035,18 @@ export default function CreateNewInvoice({
                     <span className="font-semibold tabular-nums text-slate-800">{form.currency} {formatAmount(taxable)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-slate-500">CGST (9%)</span>
+                    <span className="text-slate-500">CGST ({quotation?.gstType === "split" ? Number(quotation.gstRate)/2 : 0}%)</span>
                     <span className="font-medium tabular-nums text-slate-700">{form.currency} {formatAmount(cgst)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-slate-500">SGST (9%)</span>
+                    <span className="text-slate-500">SGST ({quotation?.gstType === "split" ? Number(quotation.gstRate)/2 : 0}%)</span>
                     <span className="font-medium tabular-nums text-slate-700">{form.currency} {formatAmount(sgst)}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 text-sm">
                     <span className="text-slate-500">Round Off</span>
                     <span className="font-medium tabular-nums text-slate-700">{form.currency} {formatAmount(roundOff)}</span>
                   </div>
+                  <div className="flex justify-between text-sm"><span>Total GST {quotation?.gstRate != null ? `(${quotation.gstRate}%)` : ""}</span><span>{form.currency} {formatAmount(tax)}</span></div>
                   <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-blue-50 px-4 py-3">
                     <span className="text-sm font-bold text-[#173b5b]">Total Amount</span>
                     <span className="text-base font-extrabold tabular-nums text-[#173b5b]">{form.currency} {formatAmount(total)}</span>

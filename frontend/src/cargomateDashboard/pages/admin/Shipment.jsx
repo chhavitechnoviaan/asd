@@ -30,6 +30,7 @@ import PortAutocomplete from "../../components/PortAutocomplete.jsx";
 
 // // import API from "../../api/axios";
 // // import PendingReview from "./PendingReview";
+// import ReviewShipment from "./ReviewShipment";
 // // import AIModulesBackendScope from "./AiModules";
 // // import { getAllShipmentsForAdmin } from "../../api/ShipmentApi";
 // // import ShipmentForm from "../../../cargomateDashboard/components/ShipmentForm";
@@ -767,6 +768,7 @@ import PortAutocomplete from "../../components/PortAutocomplete.jsx";
 // //   const [showBooking, setShowBooking] = useState(false);
 // //   const [shipments, setShipments] = useState([]);
 // //   const [pendingReview, setPendingReview] = useState(false);
+//   const [inspectId, setInspectId] = useState(null);
 // //   const [hsList, setHsList] = useState([]);
 
 // //   const [stats, setStats] = useState({
@@ -1064,7 +1066,8 @@ import PortAutocomplete from "../../components/PortAutocomplete.jsx";
 // //     );
 // //   }
 
-// //   if (pendingReview) {
+// //   if (inspectId) return <ReviewShipment key={inspectId} shipmentId={inspectId} permissions={permissions} onClose={() => {setInspectId(null);fetchShipments();fetchStats();}} />;
+//   if (pendingReview) {
 // //     return (
 // //       <div className="min-h-screen w-full bg-slate-50 overflow-x-hidden">
 // //         <PendingReview
@@ -1531,6 +1534,7 @@ import PortAutocomplete from "../../components/PortAutocomplete.jsx";
 
 // import API from "../../api/axios";
 // import PendingReview from "./PendingReview";
+// import ReviewShipment from "./ReviewShipment";
 // import AIModulesBackendScope from "./AiModules";
 // import { getAllShipmentsForAdmin } from "../../api/ShipmentApi";
 // import ShipmentForm from "../../../cargomateDashboard/components/ShipmentForm";
@@ -2269,6 +2273,7 @@ import PortAutocomplete from "../../components/PortAutocomplete.jsx";
 //   const [showBooking, setShowBooking] = useState(false);
 //   const [shipments, setShipments] = useState([]);
 //   const [pendingReview, setPendingReview] = useState(false);
+//   const [inspectId, setInspectId] = useState(null);
 //   const [hsList, setHsList] = useState([]);
 
 //   const [stats, setStats] = useState({
@@ -2566,6 +2571,7 @@ import PortAutocomplete from "../../components/PortAutocomplete.jsx";
 //     );
 //   }
 
+//   if (inspectId) return <ReviewShipment key={inspectId} shipmentId={inspectId} permissions={permissions} onClose={() => {setInspectId(null);fetchShipments();fetchStats();}} />;
 //   if (pendingReview) {
 //     return (
 //       <div className="min-h-screen w-full bg-slate-50 overflow-x-hidden">
@@ -3034,6 +3040,7 @@ import {
 
 import API from "../../api/axios";
 import PendingReview from "./PendingReview";
+import ReviewShipment from "./ReviewShipment";
 import AIModulesBackendScope from "./AiModules";
 import { getAllShipmentsForAdmin } from "../../api/ShipmentApi";
 import ShipmentForm from "../../../cargomateDashboard/components/ShipmentForm";
@@ -3772,6 +3779,7 @@ export default function Shipment({ permissions = null }) {
   const [showBooking, setShowBooking] = useState(false);
   const [shipments, setShipments] = useState([]);
   const [pendingReview, setPendingReview] = useState(false);
+  const [inspectId, setInspectId] = useState(null);
   const [hsList, setHsList] = useState([]);
 
   const [stats, setStats] = useState({
@@ -4069,6 +4077,7 @@ export default function Shipment({ permissions = null }) {
     );
   }
 
+  if (inspectId) return <ReviewShipment key={inspectId} shipmentId={inspectId} permissions={permissions} onClose={() => {setInspectId(null);fetchShipments();fetchStats();}} />;
   if (pendingReview) {
     return (
       <div className="min-h-screen w-full bg-slate-50 overflow-x-hidden">
@@ -4409,7 +4418,7 @@ export default function Shipment({ permissions = null }) {
 
                         <td className="px-4 py-3.5 text-right whitespace-nowrap">
                           <button
-                            onClick={() => setPendingReview(true)}
+                            onClick={() => setInspectId(row._id || row.id)}
                             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-100 text-teal-700 text-[10px] font-extrabold transition-all"
                           >
                             <FaEye />

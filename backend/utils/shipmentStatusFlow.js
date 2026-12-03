@@ -84,6 +84,7 @@ const shipmentStatusFlow = {
         "Correction Required"
       ],
   
+    "Pending Admin Approval": ["Approved"],
     "Approved": [
       "Carrier Assigned"
     ],

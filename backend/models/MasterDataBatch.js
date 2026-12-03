@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 const MasterDataBatchSchema = new mongoose.Schema(
   {
+    fingerprint: {type:String},
     dataType: {
       type: String,
       enum: ["import", "export"],

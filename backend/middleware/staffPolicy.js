@@ -47,7 +47,7 @@
 // // function allowedForStaff(user, method, url) {
 // //   const path = url.split('?')[0];
 // //   if (personal.some((r)=>r.test(path))) return { ok: true, personal: true };
-// //   const found = rules.find(([regex])=>regex.test(path));
+// //   if ((method==='PUT' && /^\/api\/users\/reset-password\/[^/]+\/?$/.test(path)) || (method==='PATCH' && /^\/api\/vendors\/[^/]+\/password\/?$/.test(path))) { const module=path.startsWith('/api/users/')?'users':'vendors'; return {ok:hasPermission(user,module,'view')&&hasPermission(user,module,'changePassword'),module,action:'changePassword',reason:`Permission denied: ${module}.changePassword`}; }
 // //   if (!found) return {ok:false,reason:`Staff API route is not mapped to a module: ${method} ${path}`};
 // //   const requirement = found[1](method,path);
 // //   if (!requirement) return {ok:false,reason:'Main Admin only or customer-only operation'};
@@ -107,7 +107,7 @@
 // function allowedForStaff(user, method, url) {
 //   const path = url.split('?')[0];
 //   if (personal.some((r)=>r.test(path))) return { ok: true, personal: true };
-//   const found = rules.find(([regex])=>regex.test(path));
+//   if ((method==='PUT' && /^\/api\/users\/reset-password\/[^/]+\/?$/.test(path)) || (method==='PATCH' && /^\/api\/vendors\/[^/]+\/password\/?$/.test(path))) { const module=path.startsWith('/api/users/')?'users':'vendors'; return {ok:hasPermission(user,module,'view')&&hasPermission(user,module,'changePassword'),module,action:'changePassword',reason:`Permission denied: ${module}.changePassword`}; }
 //   if (!found) return {ok:false,reason:`Staff API route is not mapped to a module: ${method} ${path}`};
 //   const requirement = found[1](method,path);
 //   if (!requirement) return {ok:false,reason:'Main Admin only or customer-only operation'};
@@ -170,7 +170,7 @@
 // function allowedForStaff(user, method, url) {
 //   const path = url.split('?')[0];
 //   if (personal.some((r)=>r.test(path))) return { ok: true, personal: true };
-//   const found = rules.find(([regex])=>regex.test(path));
+//   if ((method==='PUT' && /^\/api\/users\/reset-password\/[^/]+\/?$/.test(path)) || (method==='PATCH' && /^\/api\/vendors\/[^/]+\/password\/?$/.test(path))) { const module=path.startsWith('/api/users/')?'users':'vendors'; return {ok:hasPermission(user,module,'view')&&hasPermission(user,module,'changePassword'),module,action:'changePassword',reason:`Permission denied: ${module}.changePassword`}; }
 //   if (!found) return {ok:false,reason:`Staff API route is not mapped to a module: ${method} ${path}`};
 //   const requirement = found[1](method,path);
 //   if (!requirement) return {ok:false,reason:'Main Admin only or customer-only operation'};
@@ -231,7 +231,7 @@
 // function allowedForStaff(user, method, url) {
 //   const path = url.split('?')[0];
 //   if (personal.some((r)=>r.test(path))) return { ok: true, personal: true };
-//   const found = rules.find(([regex])=>regex.test(path));
+//   if ((method==='PUT' && /^\/api\/users\/reset-password\/[^/]+\/?$/.test(path)) || (method==='PATCH' && /^\/api\/vendors\/[^/]+\/password\/?$/.test(path))) { const module=path.startsWith('/api/users/')?'users':'vendors'; return {ok:hasPermission(user,module,'view')&&hasPermission(user,module,'changePassword'),module,action:'changePassword',reason:`Permission denied: ${module}.changePassword`}; }
 //   if (!found) return {ok:false,reason:`Staff API route is not mapped to a module: ${method} ${path}`};
 //   const requirement = found[1](method,path);
 //   if (!requirement) return {ok:false,reason:'Main Admin only or customer-only operation'};
@@ -298,6 +298,7 @@ function allowedForStaff(user, method, url) {
     const ok = ['users','vendors'].some(module => hasPermission(user,module,'view') && hasPermission(user,module,'changePlan'));
     return {ok, reason:'Permission denied: customer changePlan'};
   }
+  if ((method==='PUT' && /^\/api\/users\/reset-password\/[^/]+\/?$/.test(path)) || (method==='PATCH' && /^\/api\/vendors\/[^/]+\/password\/?$/.test(path))) { const module=path.startsWith('/api/users/')?'users':'vendors'; return {ok:hasPermission(user,module,'view')&&hasPermission(user,module,'changePassword'),module,action:'changePassword',reason:`Permission denied: ${module}.changePassword`}; }
   const found = rules.find(([regex])=>regex.test(path));
   if (!found) return {ok:false,reason:`Staff API route is not mapped to a module: ${method} ${path}`};
   const requirement = found[1](method,path);

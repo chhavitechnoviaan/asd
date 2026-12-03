@@ -14,7 +14,7 @@ router.delete("/:id", protect, adminOnly, user.deleteUser);
 router.put("/:id", protect, adminOrStaff("users", "edit"), blockStaffSecurityFields, user.updateUser);
 router.put("/toggle/:id", protect, adminOnly, user.toggleStatus);
 router.get("/:id", protect, adminOrStaff("users", "view"), user.getUserById);
-router.put("/reset-password/:id", protect, adminOnly, user.resetUserPassword);
+router.put("/reset-password/:id", protect, adminOrStaff("users","view"), adminOrStaff("users","changePassword"), user.resetUserPassword);
 router.get("/dashboard", protect, getUserDashboard);
 router.post("/invite/:id", protect, adminOnly, user.sendInvite);
 router.post("/hs-lookup", protect, searchHSCode);

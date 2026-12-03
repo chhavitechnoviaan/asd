@@ -1,3 +1,4 @@
+import TicketAttachment from "../../components/TicketAttachment";
 // import React, { useState, useEffect } from 'react';
 // import { 
 //   PhoneCall, Mail, MessageSquare, Clock, 
@@ -64,6 +65,7 @@
 
 //   // User follow-up reply
 //   const [userReplyText, setUserReplyText] = useState('');
+//   const [replyFile,setReplyFile]=useState(null);
 //   const [sendingReply, setSendingReply] = useState(false);
 
 //   // Fetch Dashboard & Tickets
@@ -483,7 +485,7 @@
 //                             </td>
 //                             <td className="py-3.5 text-center">
 //                               <button 
-//                                 onClick={() => setViewTicket(t)}
+//                                 onClick={() => {setReplyFile(null);setViewTicket(t);}}
 //                                 className="inline-flex items-center gap-1 px-2 py-1 bg-slate-50 hover:bg-teal-50 text-slate-600 hover:text-teal-700 rounded transition-colors text-[11px] font-semibold"
 //                               >
 //                                 <Eye className="w-3.5 h-3.5" /> View
@@ -496,7 +498,7 @@
 //                                     {adminReplyText}
 //                                   </p>
 //                                   <button 
-//                                     onClick={() => setViewTicket(t)}
+//                                     onClick={() => {setReplyFile(null);setViewTicket(t);}}
 //                                     className="text-[10px] font-bold text-teal-600 hover:text-teal-800 inline-flex items-center gap-0.5"
 //                                   >
 //                                     <Eye className="w-3 h-3" /> View
@@ -802,7 +804,7 @@
 //                     </p>
 //                     <div className="pl-11 pt-1 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
 //                       <Mail className="w-3.5 h-3.5 text-slate-400" />
-//                       <span>A copy has been sent to your email.</span>
+//                       <span>{reply.emailSent ? "A copy has been sent to your email." : "Reply recorded in ticket history."}</span>
 //                     </div>
 //                   </div>
 //                 ))
@@ -834,6 +836,8 @@
 //               </div>
 //             </div>
 
+//             <input key={replyFile ? "selected" : "empty"} type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={e=>{const f=e.target.files[0];if(f?.size>10*1024*1024){e.target.value="";setReplyFile(null);Swal.fire({icon:"warning",text:"Maximum file size is 10 MB"});}else setReplyFile(f||null);}} className="text-xs mt-2"/>
+//             {replyFile && <span className="text-xs">{replyFile.name}</span>}
 //             {/* Close Button */}
 //             <div className="mt-5 flex justify-end">
 //               <button 
@@ -939,6 +943,7 @@ export default function HelpSupportDashboard({ role = "user" }) {
 
   // User follow-up reply
   const [userReplyText, setUserReplyText] = useState('');
+  const [replyFile,setReplyFile]=useState(null);
   const [sendingReply, setSendingReply] = useState(false);
 
   // Fetch Dashboard & Tickets
@@ -972,12 +977,11 @@ export default function HelpSupportDashboard({ role = "user" }) {
     if (!userReplyText.trim() || !viewTicket) return;
     try {
       setSendingReply(true);
-      const res = await API.post(`/help-support/ticket/${viewTicket._id}/reply`, {
-        message: userReplyText.trim()
-      });
+      const body=new FormData(); body.append("message",userReplyText.trim()); if(replyFile) body.append("attachment",replyFile);
+      const res = await API.post(`/help-support/ticket/${viewTicket._id}/reply`, body);
       if (res.data?.status) {
         setViewTicket(res.data.data);
-        setUserReplyText('');
+        setUserReplyText(''); setReplyFile(null);
         fetchData();
         Swal.fire({
           icon: 'success',
@@ -1302,7 +1306,7 @@ export default function HelpSupportDashboard({ role = "user" }) {
                             </td>
                             <td className="py-3.5 text-center">
                               <button 
-                                onClick={() => setViewTicket(t)}
+                                onClick={() => {setReplyFile(null);setViewTicket(t);}}
                                 className="inline-flex items-center gap-1 px-2 py-1 bg-slate-50 hover:bg-teal-50 text-slate-600 hover:text-teal-700 rounded transition-colors text-[11px] font-semibold"
                               >
                                 <Eye className="w-3.5 h-3.5" /> View
@@ -1315,7 +1319,7 @@ export default function HelpSupportDashboard({ role = "user" }) {
                                     {adminReplyText}
                                   </p>
                                   <button 
-                                    onClick={() => setViewTicket(t)}
+                                    onClick={() => {setReplyFile(null);setViewTicket(t);}}
                                     className="text-[10px] font-bold text-teal-600 hover:text-teal-800 inline-flex items-center gap-0.5"
                                   >
                                     <Eye className="w-3 h-3" /> View
@@ -1463,24 +1467,7 @@ export default function HelpSupportDashboard({ role = "user" }) {
               </p>
 
               {/* Attachment if any */}
-              {viewTicket.attachmentName && (
-                <div className="mt-3 flex items-center gap-2 pt-2 border-t border-slate-200/60">
-                  <span className="inline-flex items-center gap-1.5 text-xs text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-lg font-medium">
-                    <Paperclip className="w-3.5 h-3.5 text-slate-400" />
-                    {viewTicket.attachmentName}
-                  </span>
-                  {viewTicket.attachment && (
-                    <a 
-                      href={viewTicket.attachment.startsWith("http") ? viewTicket.attachment : `http://localhost:8000${viewTicket.attachment}`} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-xs font-bold text-teal-700 hover:underline px-2 py-1"
-                    >
-                      View
-                    </a>
-                  )}
-                </div>
-              )}
+              <TicketAttachment ticket={viewTicket}/>
             </div>
 
             {/* Admin Reply Section (matching Image 3 right side) */}
@@ -1507,9 +1494,10 @@ export default function HelpSupportDashboard({ role = "user" }) {
                     <p className="text-xs text-slate-700 pl-11 leading-relaxed whitespace-pre-wrap">
                       {reply.message}
                     </p>
+<TicketAttachment ticket={viewTicket} reply={reply}/>
                     <div className="pl-11 pt-1 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
                       <Mail className="w-3.5 h-3.5 text-slate-400" />
-                      <span>A copy has been sent to your email.</span>
+                      <span>{reply.emailSent ? "A copy has been sent to your email." : "Reply recorded in ticket history."}</span>
                     </div>
                   </div>
                 ))
@@ -1541,6 +1529,8 @@ export default function HelpSupportDashboard({ role = "user" }) {
               </div>
             </div>
 
+            <input key={replyFile ? "selected" : "empty"} type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={e=>{const f=e.target.files[0];if(f?.size>10*1024*1024){e.target.value="";setReplyFile(null);Swal.fire({icon:"warning",text:"Maximum file size is 10 MB"});}else setReplyFile(f||null);}} className="text-xs mt-2"/>
+            {replyFile && <span className="text-xs">{replyFile.name}</span>}
             {/* Close Button */}
             <div className="mt-5 flex justify-end">
               <button 

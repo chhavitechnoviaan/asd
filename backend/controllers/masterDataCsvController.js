@@ -40,7 +40,11 @@ exports.uploadCsvData = async (req, res) => {
       });
     }
 
+    const crypto=require("crypto");
+    const fingerprint=crypto.createHash("sha256").update(JSON.stringify({dataType,headers:cleanHeaders,records})).digest("hex");
+    if(await MasterDataBatch.exists({dataType,fingerprint}))return res.status(409).json({status:0,message:"This data batch has already been uploaded."});
     const batch = await MasterDataBatch.create({
+      fingerprint,
       dataType,
       fileName: String(fileName).trim(),
       headers: cleanHeaders,

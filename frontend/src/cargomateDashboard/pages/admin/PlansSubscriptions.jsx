@@ -247,7 +247,7 @@
 //       </div>
 //       <div className="flex flex-1 flex-col px-5 pb-5 pt-4 sm:px-6">
 //         <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#8291A7]">
-//           Included monthly limits
+//           Included {plan.planType === "yearly" ? "yearly" : "monthly"} limits
 //         </p>
 //         <div className="flex-1 divide-y divide-[#ECF1F6]">
 //           {listed.map(([key, label]) => {
@@ -270,7 +270,7 @@
 //                   className={`whitespace-nowrap text-right ${value ? "text-[#002259]" : "text-[#A1ABBA]"}`}
 //                 >
 //                   {value
-//                     ? `${value.toLocaleString("en-IN")} / mo`
+//                     ? `${value.toLocaleString("en-IN")} / ${plan.planType === "yearly" ? "yr" : "mo"}`
 //                     : "Not included"}
 //                 </strong>
 //               </div>
@@ -337,7 +337,7 @@
 //                   : "Create New Subscription Plan"}
 //               </h2>
 //               <p className="mt-1 text-xs text-white">
-//                 Manage pricing, audience and monthly feature quotas.
+//                 Manage pricing, audience and billing-cycle feature quotas.
 //               </p>
 //             </div>
 //             <button
@@ -444,11 +444,11 @@
 //                   Feature usage limits
 //                 </h3>
 //                 <p className="mt-1 text-xs text-[#7185A0]">
-//                   Monthly quotas for each feature. Set 0 to disable access.
+//                   {form.planType === "yearly" ? "Yearly" : "Monthly"} quotas for each feature. Set 0 to disable access.
 //                 </p>
 //               </div>
 //               <span className="whitespace-nowrap rounded-full bg-[#E6FAF8] px-3 py-1 text-[11px] font-bold text-[#0F766E]">
-//                 Monthly quota
+//                 {form.planType === "yearly" ? "Yearly" : "Monthly"} quota
 //               </span>
 //             </div>
 //             <div className="grid gap-3 sm:grid-cols-2">
@@ -475,7 +475,7 @@
 //                         },
 //                       }))
 //                     }
-//                     aria-label={`${label} monthly limit`}
+//                     aria-label={`${label} ${form.planType} limit`}
 //                   />
 //                 </label>
 //               ))}
@@ -485,7 +485,7 @@
 //             Extra feature labels (comma-separated)
 //             <input
 //               className={inputClass}
-//               value={(form.features || []).join(", ")}
+//               value={form.extraFeatureText ?? (form.features || []).join(", ")}
 //               onChange={(e) =>
 //                 change(
 //                   "features",
@@ -673,6 +673,7 @@
 //     try {
 //       const data = {
 //         ...form,
+//         features: (form.extraFeatureText ?? (form.features || []).join(",")).split(",").map(x => x.trim()).filter(Boolean),
 //         price: Number(form.price),
 //         featureLimits: Object.fromEntries(
 //           Object.entries(form.featureLimits || {}).map(([key, value]) => [
@@ -1139,7 +1140,7 @@ function PlanCard({ plan, onEdit, onDelete, canEdit, canDelete }) {
       </div>
       <div className="flex flex-1 flex-col px-5 pb-5 pt-4 sm:px-6">
         <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#8291A7]">
-          Included monthly limits
+          Included {plan.planType === "yearly" ? "yearly" : "monthly"} limits
         </p>
         <div className="flex-1 divide-y divide-[#ECF1F6]">
           {listed.map(([key, label]) => {
@@ -1162,7 +1163,7 @@ function PlanCard({ plan, onEdit, onDelete, canEdit, canDelete }) {
                   className={`whitespace-nowrap text-right ${value ? "text-[#002259]" : "text-[#A1ABBA]"}`}
                 >
                   {value
-                    ? `${value.toLocaleString("en-IN")} / mo`
+                    ? `${value.toLocaleString("en-IN")} / ${plan.planType === "yearly" ? "yr" : "mo"}`
                     : "Not included"}
                 </strong>
               </div>
@@ -1229,7 +1230,7 @@ function PlanEditor({ form, setForm, editing, saving, onSubmit, onClose }) {
                   : "Create New Subscription Plan"}
               </h2>
               <p className="mt-1 text-xs text-white">
-                Manage pricing, audience and monthly feature quotas.
+                Manage pricing, audience and billing-cycle feature quotas.
               </p>
             </div>
             <button
@@ -1336,11 +1337,11 @@ function PlanEditor({ form, setForm, editing, saving, onSubmit, onClose }) {
                   Feature usage limits
                 </h3>
                 <p className="mt-1 text-xs text-[#7185A0]">
-                  Monthly quotas for each feature. Set 0 to disable access.
+                  {form.planType === "yearly" ? "Yearly" : "Monthly"} quotas for each feature. Set 0 to disable access.
                 </p>
               </div>
               <span className="whitespace-nowrap rounded-full bg-[#E6FAF8] px-3 py-1 text-[11px] font-bold text-[#0F766E]">
-                Monthly quota
+                {form.planType === "yearly" ? "Yearly" : "Monthly"} quota
               </span>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -1367,7 +1368,7 @@ function PlanEditor({ form, setForm, editing, saving, onSubmit, onClose }) {
                         },
                       }))
                     }
-                    aria-label={`${label} monthly limit`}
+                    aria-label={`${label} ${form.planType} limit`}
                   />
                 </label>
               ))}
@@ -1377,14 +1378,11 @@ function PlanEditor({ form, setForm, editing, saving, onSubmit, onClose }) {
             Extra feature labels (comma-separated)
             <input
               className={inputClass}
-              value={(form.features || []).join(", ")}
+              value={form.extraFeatureText ?? (form.features || []).join(", ")}
               onChange={(e) =>
                 change(
-                  "features",
-                  e.target.value
-                    .split(",")
-                    .map((x) => x.trim())
-                    .filter(Boolean),
+                  "extraFeatureText",
+                  e.target.value,
                 )
               }
               placeholder="Priority support, Export reports"
@@ -1566,6 +1564,7 @@ export default function PlanSection({
     try {
       const data = {
         ...form,
+        features: (form.extraFeatureText ?? (form.features || []).join(",")).split(",").map(x => x.trim()).filter(Boolean),
         price: Number(form.price),
         featureLimits: Object.fromEntries(
           Object.entries(form.featureLimits || {}).map(([key, value]) => [
@@ -1775,8 +1774,7 @@ export default function PlanSection({
           <p className="flex-1">
             <strong className="text-[#002259]">Subscription management:</strong>{" "}
             Prices and limits are controlled by Admin. A value of 0 means the
-            feature is unavailable. These limits are per month even when billing
-            is yearly.
+            feature is unavailable. Limits reset according to the selected billing cycle.
           </p>
         </div> */}
       </div>

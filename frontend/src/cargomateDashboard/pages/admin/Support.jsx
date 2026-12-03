@@ -1,3 +1,4 @@
+import TicketAttachment from "../../components/TicketAttachment";
 // import React, { useState, useEffect } from "react";
 // import { 
 //   FiSearch, FiChevronDown, FiX, FiCheck, FiSend, FiPaperclip, 
@@ -399,7 +400,7 @@
 //                             <td className="py-4">
 //                               <button
 //                                 onClick={() => {
-//                                   setModalTicket(t);
+//                                   setModalReplyFile(null); setModalTicket(t);
 //                                   setModalReplyStatus(t.status === "Open" ? "In Progress" : t.status);
 //                                 }}
 //                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 text-slate-700 hover:text-teal-700 rounded-lg text-xs font-semibold transition-colors"
@@ -1247,7 +1248,7 @@ export default function Support({ permissions = null }) {
                             <td className="py-4">
                               <button
                                 onClick={() => {
-                                  setModalTicket(t);
+                                  setModalReplyFile(null); setModalTicket(t);
                                   setModalReplyStatus(t.status === "Open" ? "In Progress" : t.status);
                                 }}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 hover:border-teal-500 hover:bg-teal-50/50 text-slate-700 hover:text-teal-700 rounded-lg text-xs font-semibold transition-colors"
@@ -1479,24 +1480,7 @@ export default function Support({ permissions = null }) {
                     </p>
 
                     {/* Attachment if present */}
-                    {modalTicket.attachmentName && (
-                      <div className="mt-3 flex items-center gap-2 pt-2 border-t border-slate-100">
-                        <span className="inline-flex items-center gap-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg font-medium">
-                          <FiPaperclip className="w-3.5 h-3.5 text-slate-400" />
-                          {modalTicket.attachmentName}
-                        </span>
-                        {modalTicket.attachment && (
-                          <a
-                            href={modalTicket.attachment.startsWith("http") ? modalTicket.attachment : `http://localhost:8000${modalTicket.attachment}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs font-bold text-teal-700 hover:underline px-2 py-1"
-                          >
-                            View
-                          </a>
-                        )}
-                      </div>
-                    )}
+                    <TicketAttachment ticket={modalTicket}/>
                   </div>
 
                   {/* Conversation / Reply History */}
@@ -1529,6 +1513,7 @@ export default function Support({ permissions = null }) {
                           <p className="text-xs text-slate-700 pl-9 leading-relaxed whitespace-pre-wrap">
                             {rep.message}
                           </p>
+<TicketAttachment ticket={modalTicket} reply={rep}/>
                         </div>
                       ))
                     ) : (

@@ -1,3 +1,4 @@
+import {createPortal} from "react-dom";
 // import { glassSuccess, glassError } from "../../utils/glassAlert";
 // import { useState, useRef, useEffect } from "react";
 // import {
@@ -930,7 +931,7 @@ const Toggle = ({ checked, onChange }) => (
 
 // All country-rule operations use the AI service, not the CargoMate /api backend.
 // Keep VITE_AI_API_BASE_URL=https://ai-service-nb69.onrender.com/api in frontend/.env.
-const countryRuleApi = axios.create({
+export const countryRuleApi = axios.create({
   baseURL: (import.meta.env.VITE_AI_API_BASE_URL || "https://ai-service-nb69.onrender.com/api").replace(/\/+$/, ""),
   timeout: 30000,
 });
@@ -948,7 +949,7 @@ const errorMessage = (error) => {
     ? detail.map((item) => `${(item.loc || []).join(".")}: ${item.msg}`).join("; ")
     : typeof detail === "string" ? detail : error?.message || "Request failed";
 };
-const listFromResponse = (response) => {
+export const listFromResponse = (response) => {
   const body = unwrap(response);
   if (Array.isArray(body)) return { list: body, total: body.length };
   const list = body?.items || body?.rules || body?.results || body?.data || [];
@@ -976,9 +977,9 @@ const toForm = (r) => ({
 const ITEMS_PER_PAGE = 7;
 const DOC_OPTIONS = ["Invoice", "COO", "Bill of Landing", "Packing List", "Insurance", "Custom Declaration", "Certificate of Origin", "Health Certificate"];
 
-function RuleDetailsModal({ rule, onClose }) {
-  return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+export function RuleDetailsModal({ rule, onClose }) {
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div className="max-h-[85vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between"><h3 className="text-lg font-semibold text-gray-800">Country Rule Details</h3><button onClick={onClose} aria-label="Close"><FaXmark /></button></div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -991,7 +992,7 @@ function RuleDetailsModal({ rule, onClose }) {
         </div>
       </div>
     </div>
-  );
+  , document.body);
 }
 
 function RuleApiToolModal({ mode, rule, onClose }) {
@@ -1036,17 +1037,17 @@ function RuleApiToolModal({ mode, rule, onClose }) {
   );
 }
 
-function AddCountryRulePage({ onCancel, onSave, initialRule = null }) {
+export function AddCountryRulePage({ onCancel, onSave, initialRule = null, linkedHsCode = "" }) {
   const fileRef = useRef();
   const [uploadedFiles, setUploadedFiles] = useState([]);
-  const [docs, setDocs] = useState(["Invoice", "COO", "Bill of Landing", "Packing List", "Insurance", "Custom Declaration"]);
-  const [categories, setCategories] = useState(["Electronics"]);
+  const [docs, setDocs] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [catInput, setCatInput] = useState("");
   const [savedDraft, setSavedDraft] = useState(false);
 
   const [form, setForm] = useState({
-    ruleName: "Electronics Import Restriction",
-    hsCode: "",
+    ruleName: "",
+    hsCode: linkedHsCode,
     originCountry: "",
     destinationCountry: "",
     ruleCode: "",
@@ -1054,23 +1055,23 @@ function AddCountryRulePage({ onCancel, onSave, initialRule = null }) {
     status: true,
     sourceCountry: "",
     destCountry: "",
-    applicableRegion: "Import Restriction",
-    tradeZone: "ASEAN",
-    customsApproval: true,
-    licenseRequired: true,
-    complianceNotes: "All electronics items must comply with safety standards and required BIS certification additional documentation may be required based on product specifications",
-    customsDuty: "12.50",
-    importTax: "18.00",
-    exportTax: "0.00",
-    vatGst: "5.00",
+    applicableRegion: "",
+    tradeZone: "",
+    customsApproval: false,
+    licenseRequired: false,
+    complianceNotes: "",
+    customsDuty: "",
+    importTax: "",
+    exportTax: "",
+    vatGst: "",
     currency: "USD- US Dollar",
-    penaltyCharges: "2,00000/-",
+    penaltyCharges: "",
     calcFormula: "(CD+IT+VAT+Panelty)",
-    autoApplyCondition: "Value > ₹1,00000",
+    autoApplyCondition: "",
     shipmentType: "All Shipment",
-    vendorRule: true,
-    smartValidation: true,
-    triggerNotification: true,
+    vendorRule: false,
+    smartValidation: false,
+    triggerNotification: false,
     country: "", iso2: "", aliases: "", tradeAgreement: "", importNotes: "", restrictedItems: "", aiIntelligence: "{}",
   });
 
@@ -1125,7 +1126,7 @@ function AddCountryRulePage({ onCancel, onSave, initialRule = null }) {
     const payload = {
       rule_name: form.ruleName.trim(),
       rule_type: form.ruleType,
-      hs_code: form.hsCode.trim(),
+      hs_code: linkedHsCode || form.hsCode.trim(),
       origin_country: form.originCountry,
       destination_country: form.destinationCountry || form.destCountry || form.country,
       active: Boolean(form.status),

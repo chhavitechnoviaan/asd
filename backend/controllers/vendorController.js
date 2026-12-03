@@ -394,8 +394,8 @@ res.json({status:1,message:"B2B account updated",data:result.user.toObject({tran
 exports.resetB2BPassword = async (req, res) => {
   try {
     const password = req.body?.newPassword;
-    if (typeof password !== "string" || password.length < 12 || password.length > 128)
-      return res.status(400).json({ message: "New password must be 12–128 characters" });
+    if (typeof password !== "string" || password.length < 12 || Buffer.byteLength(password) > 72)
+      return res.status(400).json({ message: "New password must be 12–72 bytes" });
     const result = await getB2BUser(req.params.id);
     if (result.error) return res.status(result.statusCode).json({ message: result.error });
     const bcrypt = require("bcryptjs");

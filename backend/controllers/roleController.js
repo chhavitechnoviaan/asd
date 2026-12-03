@@ -313,7 +313,7 @@
 // //         const merged = { ...(existing?.toObject?.() || existing || {}) };
 // //         for (const action of actions) merged[action] = existing?.[action] === true;
 // //         for (const [action, value] of Object.entries(changes)) {
-// //           if (!(actions.includes(action) || (module === 'users' && action === 'changePlan') || (module === 'vendors' && ['kycApprove', 'changePlan'].includes(action)) || (module === 'shipment' && ['approve', 'reject'].includes(action))) || typeof value !== 'boolean') {
+// //           if (!(actions.includes(action) || (module === 'users' && ['changePlan','changePassword'].includes(action)) || (module === 'vendors' && ['kycApprove', 'changePlan','changePassword'].includes(action)) || (module === 'shipment' && ['approve', 'reject'].includes(action))) || typeof value !== 'boolean') {
 // //             return res.status(400).json({ status: 0, message: `Invalid permission: ${module}.${action}` });
 // //           }
 // //           merged[action] = value;
@@ -511,7 +511,7 @@
 //         const merged = { ...(existing?.toObject?.() || existing || {}) };
 //         for (const action of actions) merged[action] = existing?.[action] === true;
 //         for (const [action, value] of Object.entries(changes)) {
-//           if (!(actions.includes(action) || (module === 'users' && action === 'changePlan') || (module === 'vendors' && ['kycApprove', 'changePlan'].includes(action)) || (module === 'shipment' && ['approve', 'reject'].includes(action))) || typeof value !== 'boolean') {
+//           if (!(actions.includes(action) || (module === 'users' && ['changePlan','changePassword'].includes(action)) || (module === 'vendors' && ['kycApprove', 'changePlan','changePassword'].includes(action)) || (module === 'shipment' && ['approve', 'reject'].includes(action))) || typeof value !== 'boolean') {
 //             return res.status(400).json({ status: 0, message: `Invalid permission: ${module}.${action}` });
 //           }
 //           merged[action] = value;
@@ -707,7 +707,7 @@ exports.updateRole = async (req, res) => {
         const merged = { ...(existing?.toObject?.() || existing || {}) };
         for (const action of actions) merged[action] = existing?.[action] === true;
         for (const [action, value] of Object.entries(changes)) {
-          if (!(actions.includes(action) || (module === 'users' && action === 'changePlan') || (module === 'vendors' && ['kycApprove', 'changePlan'].includes(action)) || (module === 'shipment' && ['approve', 'reject'].includes(action))) || typeof value !== 'boolean') {
+          if (!(actions.includes(action) || (module === 'users' && ['changePlan','changePassword'].includes(action)) || (module === 'vendors' && ['kycApprove', 'changePlan','changePassword'].includes(action)) || (module === 'shipment' && ['approve', 'reject'].includes(action))) || typeof value !== 'boolean') {
             return res.status(400).json({ status: 0, message: `Invalid permission: ${module}.${action}` });
           }
           merged[action] = value;

@@ -401,7 +401,7 @@ export default function B2BQuotation({ shipment, quotation, onClose, onAccept, o
                 {[
                   ["Sub Total",    formatCurrency(subtotal),  false],
                   ["Discount",    `-${formatCurrency(discount)}`, "discount"],
-                  ["Tax / GST",    formatCurrency(tax),       false],
+                  [`Tax / GST${quotationData?.gstRate != null ? ` (${quotationData.gstRate}%)` : ""}`,    formatCurrency(tax),       false],
                 ].map(([label, val, type]) => (
                   <div key={label} className="flex justify-between items-center pb-3 border-b border-slate-50">
                     <span className="text-slate-500 font-medium">{label}</span>
@@ -421,7 +421,7 @@ export default function B2BQuotation({ shipment, quotation, onClose, onAccept, o
               <div className="mt-4 space-y-2">
                 {[
                   ["Version",     quotationData?.quoteVersion || "-"],
-                  ["Freight Amt", formatCurrency(quotationData?.freightQuote)],
+                  ["Freight Amt", formatCurrency(subtotal)],
                   ["Valid From",  formatDate(quotationData?.validFrom)],
                   ["Valid Until", formatDate(quotationData?.validUntil)],
                 ].map(([label, val]) => (

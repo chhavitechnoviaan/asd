@@ -3441,7 +3441,7 @@ import PortAutocomplete from "../../components/PortAutocomplete.jsx";
 import { calculateFreight as freightEstimateRequest } from "../../api/CargoMateApi";
 import ReportActions from "../../components/ReportActions";
 import { saveShipmentPrefill } from "../../utils/shipmentPrefill";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import CargoMateAPI from "../../api/CargoMateApi";
 import API from "../../api/axios";
 
@@ -4242,21 +4242,16 @@ export default function FreightCalculatorResult() {
   const [freightError, setFreightError] = useState("");
   const [freightResult, setFreightResult] = useState(null);
   const [conversion,setConversion] = useState(null);
-  const [freightForm, setFreightForm] = useState({
-    trade: "export",
-    mode: "all",
-    origin: "India",
-    origin_port: "",
-    destination: "United Arab Emirates",
-    destination_port: "",
-    weight_kg: "5000",
-    volume_cbm: "12",
-    commodity: "cotton t-shirt",
-    incoterm: "FOB",
-    currency: "INR",
-  });
-
+  const emptyFreightForm = () => ({ trade: "export", mode: "all", origin: "", origin_port: "", destination: "", destination_port: "", weight_kg: "", volume_cbm: "", commodity: "", incoterm: "FOB", currency: "INR" });
+  const [freightForm, setFreightForm] = useState(emptyFreightForm);
+  const requestVersion = useRef(0);
   const openFreightForm = () => {
+    requestVersion.current += 1;
+    setFreightForm(emptyFreightForm());
+    setFreightResult(null);
+    setSelectedFreightOption(null);
+    setConversion(null);
+    setFreightLoading(false);
     setFreightError("");
     setShowFreightForm(true);
   };
@@ -4288,11 +4283,13 @@ export default function FreightCalculatorResult() {
       );
       return;
     }
+    const version = ++requestVersion.current;
     setFreightLoading(true);
     setFreightError("");
     try {
       // Swagger specifies GET /freight/estimate with query parameters.
       const response = await freightEstimateRequest(payload);
+      if (version !== requestVersion.current) return;
       const body = response?.data?.data ?? response?.data;
       if (!body || !Array.isArray(body.options))
         throw new Error(
@@ -4302,6 +4299,7 @@ export default function FreightCalculatorResult() {
       setFreightResult(body);
       setShowFreightForm(false);
     } catch (error) {
+      if (version !== requestVersion.current) return;
       const data = error?.response?.data;
       setFreightError(
         data?.message ||
@@ -4311,7 +4309,7 @@ export default function FreightCalculatorResult() {
           "Unable to calculate freight. Check API URL and server status.",
       );
     } finally {
-      setFreightLoading(false);
+      if (version === requestVersion.current) setFreightLoading(false);
     }
   };
 
@@ -4352,7 +4350,8 @@ export default function FreightCalculatorResult() {
                 onConversionChange={setConversion}
                 onViewDetails={(option) => {
                   setSelectedFreightOption(option);
-                  openFreightForm();
+                  setFreightError("");
+                  setShowFreightForm(true);
                 }}
                 onSelectOption={(option) => {
                   setSelectedFreightOption(option);

@@ -22016,7 +22016,7 @@ export default function B2BDashboard({ profileMode = false }) {
 
       <header className="fixed top-0 w-full z-30 pr-3 bg-white border-b border-gray-200     py-0 flex items-center gap-3  ">
         <button
-          className="p-1.5 pl-4 rounded-md hover:bg-gray-100 text-gray-600"
+          className="p-1.5 ml-2 shrink-0 rounded-md hover:bg-gray-100 text-gray-600"
           title="Toggle dashboard sidebar"
           aria-label="Toggle dashboard sidebar"
           onClick={() => {
@@ -22027,10 +22027,11 @@ export default function B2BDashboard({ profileMode = false }) {
           <MdMenu size={18} />
         </button>
 
-        <div className="lg:flex  items-center sm:w-60 hidden  justify-center gap-2 px-4 py-2   ">
+        <div className="hidden lg:flex items-center justify-start shrink-0 py-2 mr-20">
           <img
             src={siteBranding.systemLogo || logo}
-            className="h-10"
+            alt="ASD CargoMate"
+            className="h-10 w-auto max-w-[150px] object-contain cursor-pointer"
             onClick={() => navigate("/")}
           />
         </div>
@@ -22150,7 +22151,8 @@ export default function B2BDashboard({ profileMode = false }) {
                 : "cm-workspace cm-theme-intelligence"
             }
           >
-            {!profileMode && activeTab === "AI Chatbot" && (
+            {!profileMode && activeAdLocation && ["Import Intelligence", "Export Intelligence", "HS code Intelligence", "Shipment Database", "Risk Analysis", "Ai Insight", "Shipments", "Documents", "Invoices", "Reports", "Alert Notifications", "Settings"].includes(activeTab) && <DashboardAdPlacement location={activeAdLocation} layout="banner" />}
+{!profileMode && activeTab === "AI Chatbot" && (
               <FeatureQuotaGate
                 feature="aiChatbot"
                 data={quotaData}
@@ -22834,7 +22836,7 @@ function Dashboard({ setMainTab }) {
                   {Icon && <Icon size={18} color={m.color} strokeWidth={2.2} />}
                 </div>
 
-                <span className="text-[11px] uppercase font-bold tracking-wider text-[#64748B] line-clamp-1">
+                <span title={m.title} tabIndex={0} className="text-[11px] uppercase font-bold tracking-wider text-[#64748B] line-clamp-1">
                   {m.title}
                 </span>
               </div>

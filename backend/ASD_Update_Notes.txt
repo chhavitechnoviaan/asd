@@ -1,0 +1,38 @@
+ASD CargoMate — approved changes, 03 Dec 2026
+
+Deployment: back up MongoDB and existing deployed files. Deploy backend first (npm ci, restart existing Node service), then frontend (npm ci, npm run build, upload dist). Keep existing production environment settings. Source archives retain original .env files; treat them as private.
+
+Yearly plans: existing numerical limits are not multiplied. Existing yearly usage rows within the current annual cycle are included in quota calculations. Review yearly plan limits in Admin before deployment; an existing 100 limit becomes 100/year. Do not run old and new backend versions concurrently.
+
+Country Rules: the supplied admin frontend uses a separate AI service, not the Node CountryRule collection. The HSN panel reuses that same API and editor. Save HSN first, reopen it, then add or assign an unassigned rule. Remove clears hs_code rather than deleting the rule. The external service must accept an empty hs_code and full-record PUT; this was not verified live. A rule has one hs_code in the supplied API, so rules already assigned elsewhere are not reassigned. External AI service source was not supplied; its server-side authorization and validation could not be changed or verified.
+
+Validation: frontend JSX syntax parsed using TypeScript; modified backend JS syntax checked with node --check; monthly/yearly cycle anchor assertions passed. No dependency install, Vite production build, live database, browser, or external API integration test was performed. Staging testing is required.
+
+Suggested QA: inspect two different shipment IDs; verify tracking action absent; create/edit a plan with two extra features and check public and authenticated pricing; check yearly usage and existing usage; create/edit/deactivate category and industry; verify in-use deletion blocked; create/assign/view/edit/remove country rule and verify main module retains it.
+
+Changed files:
+
+FRONTEND
+src/cargomateDashboard/components/AIQuerySidebarStatus.jsx
+src/cargomateDashboard/components/FeatureQuotaGate.jsx
+src/cargomateDashboard/components/SubscriptionManager.jsx
+src/cargomateDashboard/pages/admin/AdminDashboard.jsx
+src/cargomateDashboard/pages/admin/CountryRules.jsx
+src/cargomateDashboard/pages/admin/HsCountryCompliance.jsx
+src/cargomateDashboard/pages/admin/HsMasterManager.jsx
+src/cargomateDashboard/pages/admin/HsRules.jsx
+src/cargomateDashboard/pages/admin/MasterData.jsx
+src/cargomateDashboard/pages/admin/PendingReview.jsx
+src/cargomateDashboard/pages/admin/PlansSubscriptions.jsx
+src/cargomateDashboard/pages/admin/Shipment.jsx
+src/cargomateDashboard/pages/b2bDashboard/Shipment.jsx
+src/components/CompareFeaturesTable.jsx
+src/components/GetStartedModal.jsx
+src/components/PricingPlanss.jsx
+
+BACKEND
+controllers/HsController.js
+controllers/ItemsController.js
+controllers/masterController.js
+routes/itemsRoutes.js
+services/subscriptionFeatures.js

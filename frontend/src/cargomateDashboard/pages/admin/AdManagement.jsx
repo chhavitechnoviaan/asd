@@ -838,7 +838,7 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 //                   Click to upload an image
 //                 </span>
 //                 <span className="text-xs text-slate-500">
-//                   JPG, PNG, WEBP or GIF · Max 10 MB · Recommended 1200 × 628 px (landscape)
+//                   JPG, PNG, WEBP or GIF · Max 10 MB · Recommended { /AI Chatbot/i.test(formData.location) ? "300 × 600 px (portrait)" : /Assistant/i.test(formData.location) ? "300 × 250 px" : /Saved|Notifications|Shipments|Documents|Invoices|Settings/i.test(formData.location) ? "1200 × 250 px" : /B2B Dashboard - Dashboard/i.test(formData.location) ? "1200 × 400 px" : "1200 × 300 px" }
 //                 </span>
 //               </>
 //             )}
@@ -1182,6 +1182,7 @@ import {
 } from "lucide-react";
 import API from "../../api/axios";
 
+import { adDimensions } from "../../utils/adDimensions";
 const AD_LOCATIONS = [
   {
     label: "User Dashboard - AI & Trade Tools",
@@ -1424,7 +1425,7 @@ function NewPostForm({ onCancel, onCreated }) {
                   Click to upload an image
                 </span>
                 <span className="text-xs text-slate-500">
-                  JPG, PNG, WEBP or GIF · Max 10 MB · Recommended 1200 × 628 px (landscape)
+                  JPG, PNG, WEBP or GIF · Max 10 MB · Recommended {adDimensions(formData.location).join(" × ")} px{/Freight Calculator|AI CargoMate Assistant/i.test(formData.location) ? " (sidebar); 1200 × 300 px (banner)" : ""}
                 </span>
               </>
             )}

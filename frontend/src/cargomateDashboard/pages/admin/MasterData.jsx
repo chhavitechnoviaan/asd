@@ -1,3 +1,5 @@
+import {readWorkbook} from "../../utils/readWorkbook";
+import HsMasterManager from "./HsMasterManager";
 import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 // // // import React, { useState, useMemo } from "react";
 // // // import ReactCountryFlag from "react-country-flag";
@@ -1994,6 +1996,7 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 // //   return (
 // //     <div className="cm-admin-teal-page min-h-full w-full min-w-0 bg-[#f5f7fc] p-1 sm:p-1 lg:p-1">
 
+
 // //       {/* PAGE HEADER */}
 // //       {/* <div className="mb-5 flex flex-wrap items-center justify-between gap-4"> */}
 // //         {/* <div className="flex min-w-0 items-center gap-3"> */}
@@ -3198,6 +3201,7 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 //   return (
 //     <div className="cm-admin-teal-page min-h-full w-full min-w-0 bg-[#f5f7fc] p-1 sm:p-1 lg:p-1">
 
+
 //       {/* PAGE HEADER */}
 //       {/* <div className="mb-5 flex flex-wrap items-center justify-between gap-4"> */}
 //         {/* <div className="flex min-w-0 items-center gap-3"> */}
@@ -4011,46 +4015,7 @@ const downloadSampleCSV = (type) => {
 // ============================================
 // VALIDATE CSV HEADERS
 // ============================================
-const validateCSVHeaders = (uploadedHeaders, type) => {
-  const expectedHeaders = CSV_TEMPLATES[type].headers;
-
-  const normalizeHeader = (header) =>
-    String(header ?? "").trim().toLowerCase();
-
-  const uploaded = uploadedHeaders.map(normalizeHeader);
-  const expected = expectedHeaders.map(normalizeHeader);
-
-  const missingHeaders = expectedHeaders.filter(
-    (header) => !uploaded.includes(normalizeHeader(header))
-  );
-
-  const extraHeaders = uploadedHeaders.filter(
-    (header) => !expected.includes(normalizeHeader(header))
-  );
-
-  const wrongOrder =
-    missingHeaders.length === 0 &&
-    extraHeaders.length === 0 &&
-    uploaded.some((header, index) => header !== expected[index]);
-
-  if (missingHeaders.length || extraHeaders.length || wrongOrder) {
-    let message = `${type === "import" ? "Import" : "Export"} CSV format is incorrect.`;
-
-    if (missingHeaders.length) {
-      message += ` Missing columns: ${missingHeaders.join(", ")}.`;
-    }
-
-    if (extraHeaders.length) {
-      message += ` Invalid columns: ${extraHeaders.join(", ")}.`;
-    }
-
-    if (wrongOrder) {
-      message += " Please arrange columns in the exact sample order.";
-    }
-
-    throw new Error(message);
-  }
-};
+const normalizeUpload=(headers,records,type)=>{const norm=v=>String(v||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');const aliases={cosignee:'consignee',hsncode:'hscode',hsn:'hscode',assessablevalue:'accessvalue',assessvalue:'accessvalue'};const key=v=>aliases[norm(v)]||norm(v);const expected=CSV_TEMPLATES[type].headers;const mapping=expected.map(h=>{const matches=headers.filter(x=>key(x)===key(h));if(matches.length!==1)throw Error(`Missing or duplicate column: ${h}`);return matches[0];});return {headers:expected,records:records.map(r=>Object.fromEntries(expected.map((h,j)=>[h,String(r[mapping[j]]??'').trim()])))};};
 
 // ============================================
 // FILTER SELECT
@@ -4111,6 +4076,7 @@ const StatCard = ({ title, value, subtitle, icon, color }) => (
 // ============================================
 const MasterData = ({ permissions = null }) => {
   const can = (action) => permissions === null || permissions?.[action] === true;
+  const [masterKind,setMasterKind]=useState(null);
   const [activeTab, setActiveTab] = useState("import");
 
   const [importData, setImportData] = useState({
@@ -4397,8 +4363,8 @@ const MasterData = ({ permissions = null }) => {
 
     if (!file) return;
 
-    if (!file.name.toLowerCase().endsWith(".csv")) {
-      toast.error("Please select a CSV file.");
+    if (!/\.(csv|xlsx)$/i.test(file.name)) {
+      toast.error("Please select CSV or XLSX (convert legacy XLS to XLSX).");
       event.target.value = "";
       return;
     }
@@ -4406,14 +4372,15 @@ const MasterData = ({ permissions = null }) => {
     try {
       setUploading(true);
 
-      const text = await file.text();
-      const { headers, records } = parseCSV(text);
-      validateCSVHeaders(headers, activeTab);
+      const text = /\.xlsx$/i.test(file.name) ? await readWorkbook(file) : await file.text();
+      const parsed = parseCSV(text);
+      const {headers,records}=normalizeUpload(parsed.headers,parsed.records,activeTab);
 
       if (!records.length) {
         throw new Error("No valid records found in CSV.");
       }
 
+      if (!await appConfirm(`Upload ${records.length} rows to ${activeTab} data?`)) return;
       await API.post("/master-data/upload", {
         dataType: activeTab,
         fileName: file.name,
@@ -4459,6 +4426,8 @@ const MasterData = ({ permissions = null }) => {
   // ============================================
   return (
     <div className="cm-admin-teal-page min-h-full w-full min-w-0 bg-[#f5f7fc] p-1 sm:p-1 lg:p-1">
+      <div className="flex gap-2 mb-3">{[[null,"Trade Data"],["category","Product Categories"],["industry","Industries"]].map(([k,label])=><button key={label} className={`rounded-lg px-4 py-2 ${masterKind===k?"bg-teal-700 text-white":"bg-white border"}`} onClick={()=>setMasterKind(k)}>{label}</button>)}</div>
+      {masterKind && <HsMasterManager permissions={permissions} kindFilter={masterKind}/>}
 
       {/* PAGE HEADER */}
       {/* <div className="mb-5 flex flex-wrap items-center justify-between gap-4"> */}
@@ -4499,7 +4468,7 @@ const MasterData = ({ permissions = null }) => {
         {/* <input
           ref={fileInputRef}
           type="file"
-          accept=".csv,text/csv"
+          accept=".csv,.xlsx,text/csv"
           hidden
           onChange={handleFileChange}
         />
@@ -4517,7 +4486,7 @@ const MasterData = ({ permissions = null }) => {
           ) : (
             <>
               <span className="text-xl leading-none">＋</span>
-              Upload CSV
+              Upload CSV / Excel
             </>
           )}
         </button> */}
@@ -4553,7 +4522,7 @@ const MasterData = ({ permissions = null }) => {
                         <input
           ref={fileInputRef}
           type="file"
-          accept=".csv,text/csv"
+          accept=".csv,.xlsx,text/csv"
           hidden
           onChange={handleFileChange}
         />
@@ -4571,7 +4540,7 @@ const MasterData = ({ permissions = null }) => {
           ) : (
             <>
               <span className="text-xl leading-none">＋</span>
-              Upload CSV
+              Upload CSV / Excel
             </>
           )}
         </button>

@@ -31,6 +31,7 @@
 // router.post("/:id/assign-carrier", protect, adminOnly, shipmentController.assignCarrier);
 // router.get("/:id/tracking", protect, shipmentController.getShipmentTracking);
 // router.post("/:id/tracking", protect, adminOnly, shipmentController.addTrackingUpdate);
+// router.delete("/:id", protect, shipmentController.deleteOwnedShipment);
 // module.exports = router;
 
 
@@ -72,4 +73,5 @@ router.post("/:id/hold", protect, adminOnly, shipmentController.holdShipment);
 router.post("/:id/assign-carrier", protect, adminOnly, shipmentController.assignCarrier);
 router.get("/:id/tracking", protect, shipmentController.getShipmentTracking);
 router.post("/:id/tracking", protect, adminOnly, shipmentController.addTrackingUpdate);
+router.delete("/:id", protect, shipmentController.deleteOwnedShipment);
 module.exports = router;

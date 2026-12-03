@@ -40,13 +40,13 @@ if (data.industry) {
 
   const industryExists = await MasterItem.findOne({
     _id: data.industry,
-    categoryId: data.category // 🔥 VERY IMPORTANT
+    categoryId: (await require("../models/MasterCategory").findOne({key:"industry"}))?._id
   });
 
   if (!industryExists) {
     return res.status(400).json({
       status: 0,
-      message: "Industry does not belong to selected category"
+      message: "Invalid industry"
     });
   }
 }
@@ -149,6 +149,7 @@ exports.updateHSCode = async (req, res) => {
       req.body.hsCode = req.body.hsCode.replace(/\./g, "").trim();
     }
 
+    if(req.body.industry && !await MasterItem.exists({_id:req.body.industry,categoryId:(await require("../models/MasterCategory").findOne({key:"industry"}))?._id}))return res.status(400).json({message:"Invalid industry"});
     const updated = await HSCode.findByIdAndUpdate(
       id,
       { $set: req.body },

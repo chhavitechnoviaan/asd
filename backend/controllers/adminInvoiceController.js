@@ -42,7 +42,7 @@ const toNumber = (value, fallback = 0) => {
 // Indian numbering system: Crore, Lakh, Thousand, Hundred.
 const numberToWords = (value) => {
   const number = Math.round(toNumber(value) * 100) / 100;
-  if (number === 0) return "Zero";
+  if (number === 0) return "Zero Rupees Only";
 
   const ones = [
     "", "One", "Two", "Three", "Four", "Five", "Six", "Seven",
@@ -62,7 +62,7 @@ const numberToWords = (value) => {
       n %= 100;
     }
     if (n >= 20) {
-      result += `${tens[Math.floor(n / 10)]} `;
+      result += `${tens[Math.floor(n / 10)]}${n % 10 ? "-" : " "}`;
       n %= 10;
     }
     if (n > 0) result += `${ones[n]} `;
@@ -257,8 +257,7 @@ exports.createInvoice = async (req, res) => {
     if (quotationId) {
       quotation = await B2BQuotation.findById(quotationId);
     } else {
-      quotation = await B2BQuotation.findOne({ shipmentId: shipment._id })
-        .sort({ createdAt: -1 });
+      quotation = await B2BQuotation.findOne({ shipmentId: shipment._id, status: "Accepted" }).sort({ createdAt: -1 }) || await B2BQuotation.findOne({ shipmentId: shipment._id }).sort({ createdAt: -1 });
     }
 
     if (!quotation) {
@@ -328,76 +327,18 @@ exports.createInvoice = async (req, res) => {
       });
     }
 
-    const formattedItems = (items || []).map((item) => {
-      const qty = Math.max(0, toNumber(item.qty));
-      const unitPrice = Math.max(0, toNumber(item.unitPrice));
-
-      return {
-        name: item.name || "",
-        description: item.description || "",
-        qty,
-        unit: item.unit || "",
-        unitPrice,
-        total: Math.round(qty * unitPrice * 100) / 100,
-      };
-    });
-
-    // ==========================================
-    // CALCULATIONS
-    // ==========================================
-
-    const subtotal = formattedItems.reduce(
-      (sum, item) => sum + item.total,
-      0
-    );
-
-    const parsedFreightCharges = Math.max(0, toNumber(freightCharges));
-    const parsedInsuranceCharges = Math.max(0, toNumber(insuranceCharges));
-    const parsedHandlingCharges = Math.max(0, toNumber(handlingCharges));
-    const parsedDiscount = Math.max(0, toNumber(discount));
-
-    const taxableAmount = Math.max(
-      0,
-      subtotal +
-        parsedFreightCharges +
-        parsedInsuranceCharges +
-        parsedHandlingCharges -
-        parsedDiscount
-    );
-
-    // Preserve current 9% CGST + 9% SGST behavior unless the
-    // frontend explicitly submits tax amounts or an IGST amount.
-    const igst = Math.max(0, toNumber(submittedIgst));
-    let cgst = 0;
-    let sgst = 0;
-
-    if (igst > 0) {
-      cgst = 0;
-      sgst = 0;
-    } else if (
-      submittedCgst !== undefined ||
-      submittedSgst !== undefined
-    ) {
-      cgst = Math.max(0, toNumber(submittedCgst));
-      sgst = Math.max(0, toNumber(submittedSgst));
-    } else {
-      cgst = taxableAmount * 0.09;
-      sgst = taxableAmount * 0.09;
-    }
-
-    const totalTax =
-      Math.round((cgst + sgst + igst) * 100) / 100;
-
-    const beforeRoundOff =
-      Math.round((taxableAmount + totalTax) * 100) / 100;
-
-    const roundOff =
-      submittedRoundOff !== undefined
-        ? toNumber(submittedRoundOff)
-        : Math.round(beforeRoundOff) - beforeRoundOff;
-
-    const totalAmount =
-      Math.round((beforeRoundOff + roundOff) * 100) / 100;
+    const formattedItems = (quotation.charges || []).map(item => ({name:item.name,description:item.description,qty:1,unit:"Service",unitPrice:item.amount,total:item.amount}));
+    const subtotal = formattedItems.reduce((sum,item)=>sum+item.total,0);
+    const parsedFreightCharges=0, parsedInsuranceCharges=0, parsedHandlingCharges=0;
+    const parsedDiscount=Number(quotation.discount || 0);
+    const taxableAmount=Math.round((subtotal-parsedDiscount)*100)/100;
+    const totalTax=Number(quotation.tax || 0);
+    const cgst=quotation.gstType==='split'?Math.round(totalTax*50)/100:0;
+    const sgst=quotation.gstType==='split'?Math.round((totalTax-cgst)*100)/100:0;
+    const igst=quotation.gstType==='igst'?totalTax:0;
+    const roundOff=0;
+    const totalAmount=Math.round((taxableAmount+totalTax)*100)/100;
+    if(taxableAmount<0 || Math.abs(totalAmount-Number(quotation.totalAmount))>0.01) return res.status(409).json({success:false,message:'Quotation totals inconsistent; review quotation before invoicing'});
 
     // ==========================================
     // SNAPSHOT COMPANY DETAILS
@@ -406,19 +347,12 @@ exports.createInvoice = async (req, res) => {
     // ==========================================
 
     const finalCompanyDetails = {
-      companyName: firstValue(
-        companyDetails?.companyName,
-        companyDetails?.name,
-        ""
-      ),
-      address: firstValue(companyDetails?.address, ""),
-      email: firstValue(companyDetails?.email, ""),
+      companyName: "ASD LOGISTICS PVT LTD",
+      address: "VENKATA SAI NILAYAM, H N.21-59/10, GR & 1ST FLOOR, HUDA COLONY, STREET NO.5, R.B. NAGAR, SHAMSHABAD, HYDERABAD - 501218.",
+      email: "support@asdcargomate.com",
+      careEmail: "care@asdcargomate.com",
       phone: firstValue(companyDetails?.phone, ""),
-      logo: firstValue(
-        companyDetails?.logo,
-        companyDetails?.companyLogo,
-        ""
-      ),
+      logo: "/asd-logo.png",
     };
 
     // ==========================================
@@ -427,7 +361,7 @@ exports.createInvoice = async (req, res) => {
     // ==========================================
 
     const importer =
-      shipment.importer ||
+      shipment.consignee || shipment.parties?.consignee || shipment.importer ||
       shipment.parties?.importer ||
       {};
 
@@ -660,6 +594,7 @@ const finalInvoiceNumber =
       // Tax and totals
       subtotal: Math.round(subtotal * 100) / 100,
       taxableAmount: Math.round(taxableAmount * 100) / 100,
+      gstRate: quotation.gstRate, gstType: quotation.gstType,
       cgst: Math.round(cgst * 100) / 100,
       sgst: Math.round(sgst * 100) / 100,
       igst: Math.round(igst * 100) / 100,
@@ -746,9 +681,7 @@ exports.getInvoicesByShipment = async (req, res) => {
     const creatorRole = String(shipment.createdByRole || "").trim().toLowerCase();
     const customerType = String(shipment.customerType || "").trim().toLowerCase();
     const isB2BShipment = creatorRole === "b2b" || customerType === "b2b" || Boolean(shipment.b2bCompanyId);
-    if (req.user?.roleName !== "admin" && !isB2BShipment) {
-      return res.status(403).json({ success: false, message: "Invoices for Normal User shipments are Admin-only." });
-    }
+
 
     const invoices = await TradeInvoice.find({ shipment: shipmentId })
       .populate(shipmentPopulate)
@@ -790,9 +723,7 @@ exports.getInvoiceById = async (req, res) => {
     const creatorRole = String(invoiceShipment?.createdByRole || "").trim().toLowerCase();
     const customerType = String(invoiceShipment?.customerType || "").trim().toLowerCase();
     const isB2BShipment = creatorRole === "b2b" || customerType === "b2b" || Boolean(invoiceShipment?.b2bCompanyId);
-    if (req.user?.roleName !== "admin" && !isB2BShipment) {
-      return res.status(403).json({ success: false, message: "Invoices for Normal User shipments are Admin-only." });
-    }
+
 
     if (req.user?.roleName !== "admin") {
       const mappedUserId = getMappedUserId(req);

@@ -1664,7 +1664,9 @@ export default function PendingReviews({ setPendingReview, permissions = null })
       {/* Review Shipment Modal */}
       {reviews && selected && (
         <ReviewShipment
+          key={selected._id}
           shipmentId={selected._id}
+          permissions={permissions}
           onClose={() => setReviews(false)}
         />
       )}

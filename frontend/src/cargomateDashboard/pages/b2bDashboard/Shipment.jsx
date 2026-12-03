@@ -1627,7 +1627,7 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 // // // //             }}
 // // // //             className="w-full flex items-center gap-2.5 py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
 // // // //           >
-// // // //             <Trash2 size={14} /> Remove from view
+// // // //             <Trash2 size={14} /> Delete Shipment
 // // // //           </button>
 // // // //         </div>
 // // // //       )}
@@ -3339,7 +3339,7 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 // // //             }}
 // // //             className="w-full flex items-center gap-2.5 py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
 // // //           >
-// // //             <Trash2 size={14} /> Remove from view
+// // //             <Trash2 size={14} /> Delete Shipment
 // // //           </button>
 // // //         </div>
 // // //       )}
@@ -5057,7 +5057,7 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 // //             }}
 // //             className="w-full flex items-center gap-2.5 py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
 // //           >
-// //             <Trash2 size={14} /> Remove from view
+// //             <Trash2 size={14} /> Delete Shipment
 // //           </button>
 // //         </div>
 // //       )}
@@ -6772,7 +6772,7 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 //             }}
 //             className="w-full flex items-center gap-2.5 py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
 //           >
-//             <Trash2 size={14} /> Remove from view
+//             <Trash2 size={14} /> Delete Shipment
 //           </button>
 //         </div>
 //       )}
@@ -6848,6 +6848,8 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 
 
 
+import ViewInvoiceModal from "../../components/b2bComponent/viewInvoice";
+import invoiceClient from "../../api/axios";
 import React, { useState, useEffect, useMemo } from "react";
 import CarrierTrackingResolver from "../../components/CarrierTrackingResolver";
 import ReactCountryFlag from "react-country-flag";
@@ -7126,6 +7128,7 @@ export default function Shipment({
   const [originCountries, setOriginCountries] = useState([]);
   const [shipmentTracker, setShipmentTracker] = useState(null);
   const [resolvedCarrierTracking, setResolvedCarrierTracking] = useState(null);
+  const [openedInvoice,setOpenedInvoice] = useState(null);
   const [trackingId, setTrackingId] = useState("");
   const [trackingShipmentId, setTrackingShipmentId] = useState("");
   const [trackingLoading, setTrackingLoading] = useState(false);
@@ -7134,6 +7137,11 @@ export default function Shipment({
   const [showShipmentView, setShowShipmentView] = useState(false);
   const [viewShipmentId, setViewShipmentId] = useState(null);
   const [editShipmentId, setEditShipmentId] = useState(null);
+  useEffect(() => {
+    if (showShipmentView && viewShipmentId) {
+      document.querySelector("main")?.scrollTo({ top: 0 });
+    }
+  }, [showShipmentView, viewShipmentId]);
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 10;
   const [destinationCountries, setDestinationCountries] = useState([]);
@@ -7251,7 +7259,7 @@ export default function Shipment({
     if (!value) { setTrackingError("Enter a shipment reference or ID."); return null; }
     const matched = shipments.find((item) =>
       [item._id, item.referenceNumber, item.sbNumber,
-       item.awbNumber, item.additionalInformation?.awbNumber]
+       item.awbNumber, item.blNumber, item.billOfLadingNumber, item.additionalInformation?.awbNumber]
         .filter(Boolean)
         .some((ref) => String(ref).toLowerCase() === value.toLowerCase())
     );
@@ -7323,8 +7331,8 @@ export default function Shipment({
 
   // Only remove from the current UI list; do not claim to delete on server.
   const handleRemoveFromView = async (id) => {
-    if (await appConfirm("Remove this shipment from the current list? (Not deleted from server)")) {
-      setShipments((prev) => prev.filter((item) => item._id !== id));
+    if (await appConfirm("Permanently delete this shipment? This cannot be undone.")) {
+      try { await invoiceClient.delete(`/shipments/${id}`); await Promise.all([fetchShipments(),fetchDashboard(),fetchStatusOverview()]); } catch(e) { await appAlert(e.response?.data?.message || "Unable to delete shipment"); }
     }
   };
 
@@ -7615,6 +7623,21 @@ export default function Shipment({
       throw error;
     }
   };
+
+  if (showShipmentView && viewShipmentId) {
+    return (
+      <ViewShipment
+        shipmentId={viewShipmentId}
+        onBack={() => { setShowShipmentView(false); setViewShipmentId(null); }}
+        onEdit={() => {
+          setEditShipmentId(viewShipmentId);
+          setShowShipmentView(false);
+          setViewShipmentId(null);
+          setShipment("shipment");
+        }}
+      />
+    );
+  }
 
   if (resolvedCarrierTracking) {
     return (
@@ -8102,18 +8125,6 @@ export default function Shipment({
               </div>
 
               <div className="mb-4 space-y-2">
-                <div className="flex items-center gap-2">
-                  <input value={trackingId} onChange={(e) => setTrackingId(e.target.value)}
-                    onKeyDown={async (e) => { if (e.key === "Enter") await fetchShipmentTracker(trackingId); }}
-                    placeholder="Shipment reference / SB / AWB number"
-                    className="flex-1 min-w-0 border border-slate-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-blue-500" />
-                  <button disabled={trackingLoading || !trackingId.trim()}
-                    onClick={() => fetchShipmentTracker(trackingId)}
-                    className="bg-blue-600 text-white px-3 py-2 rounded-lg text-xs disabled:opacity-40">
-                    {trackingLoading ? "Tracking..." : "Track"}
-                  </button>
-
-                </div>
                 {trackingError && <p className="text-xs text-rose-600">{trackingError}</p>}
                 <CarrierTrackingResolver onResolved={setResolvedCarrierTracking} />
               </div>
@@ -8482,6 +8493,7 @@ export default function Shipment({
             <FileText size={14} className="text-purple-500" /> Quotation
           </button>
 
+          <button className="w-full flex items-center gap-2.5 py-2 px-3 rounded-xl text-xs font-semibold hover:bg-blue-50" onClick={async()=>{const id=openMenu;setOpenMenu(null);try{const r=await invoiceClient.get(`/invoices/shipment/${id}`);const invoice=r.data?.data?.[0];if(invoice)setOpenedInvoice(invoice);else appAlert("Invoice not generated yet");}catch(e){appAlert(e.response?.data?.message||"Unable to load invoice");}}}>View Invoice</button>
           <div className="h-px bg-slate-100 my-0.5" />
 
           <button
@@ -8491,7 +8503,7 @@ export default function Shipment({
             }}
             className="w-full flex items-center gap-2.5 py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
           >
-            <Trash2 size={14} /> Remove from view
+            <Trash2 size={14} /> Delete Shipment
           </button>
         </div>
       )}
@@ -8520,20 +8532,9 @@ export default function Shipment({
   />
 )}
 
+      {openedInvoice && <ViewInvoiceModal invoice={openedInvoice} onClose={()=>setOpenedInvoice(null)}/>}
       {/* Quotation Modal */}
       {/* Shipment View / Edit from first version */}
-      {showShipmentView && viewShipmentId && (
-        <ViewShipment
-          shipmentId={viewShipmentId}
-          onBack={() => { setShowShipmentView(false); setViewShipmentId(null); }}
-          onEdit={() => {
-            setEditShipmentId(viewShipmentId);
-            setShowShipmentView(false);
-            setViewShipmentId(null);
-            setShipment("shipment");
-          }}
-        />
-      )}
 
       {showQuotation && selectedShipment && selectedQuotation && (
         <B2BQuotation

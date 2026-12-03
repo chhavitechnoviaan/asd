@@ -155,7 +155,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // // // // //           </h1>
 // // // // // // // // //           <p className="text-sm text-slate-500 mt-1">
 // // // // // // // // //             {audience === "b2b" ? "Partner" : "User"} plan benefits, billing and
-// // // // // // // // //             monthly AI usage
+// // // // // // // // //             billing-cycle AI usage
 // // // // // // // // //           </p>
 // // // // // // // // //         </div> */}
 // // // // // // // // //         <div className="flex gap-1 rounded-xl bg-white border border-slate-200 p-1">
@@ -273,7 +273,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // // // // //                       >
 // // // // // // // // //                         <span className="text-slate-600">✓ {labels[k]}</span>
 // // // // // // // // //                         <span className="font-bold text-slate-900">
-// // // // // // // // //                           {Number(limits[k] ?? 0)} / month
+// // // // // // // // //                           {Number(limits[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // // // // // // //                         </span>
 // // // // // // // // //                       </div>
 // // // // // // // // //                     ))}
@@ -320,7 +320,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // // // // //                     <td className="px-5 py-3 text-slate-700">{labels[k]}</td>
 // // // // // // // // //                     {visible.map((plan) => (
 // // // // // // // // //                       <td key={plan._id} className="px-5 py-3 text-center">
-// // // // // // // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / month
+// // // // // // // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // // // // // // //                       </td>
 // // // // // // // // //                     ))}
 // // // // // // // // //                   </tr>
@@ -573,7 +573,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // // // //           </h1>
 // // // // // // // //           <p className="text-sm text-slate-500 mt-1">
 // // // // // // // //             {audience === "b2b" ? "Partner" : "User"} plan benefits, billing and
-// // // // // // // //             monthly AI usage
+// // // // // // // //             billing-cycle AI usage
 // // // // // // // //           </p>
 // // // // // // // //         </div> */}
 // // // // // // // //         <div className="flex gap-1 rounded-xl bg-white border border-slate-200 p-1">
@@ -691,7 +691,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // // // //                       >
 // // // // // // // //                         <span className="text-slate-600">✓ {labels[k]}</span>
 // // // // // // // //                         <span className="font-bold text-slate-900">
-// // // // // // // //                           {Number(limits[k] ?? 0)} / month
+// // // // // // // //                           {Number(limits[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // // // // // //                         </span>
 // // // // // // // //                       </div>
 // // // // // // // //                     ))}
@@ -738,7 +738,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // // // //                     <td className="px-5 py-3 text-slate-700">{labels[k]}</td>
 // // // // // // // //                     {visible.map((plan) => (
 // // // // // // // //                       <td key={plan._id} className="px-5 py-3 text-center">
-// // // // // // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / month
+// // // // // // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // // // // // //                       </td>
 // // // // // // // //                     ))}
 // // // // // // // //                   </tr>
@@ -1002,7 +1002,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // // //           </h1>
 // // // // // // //           <p className="text-sm text-slate-500 mt-1">
 // // // // // // //             {audience === "b2b" ? "Partner" : "User"} plan benefits, billing and
-// // // // // // //             monthly AI usage
+// // // // // // //             billing-cycle AI usage
 // // // // // // //           </p>
 // // // // // // //         </div> */}
 // // // // // // //         <div className="flex gap-1 rounded-xl bg-white border border-slate-200 p-1">
@@ -1120,7 +1120,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // // //                       >
 // // // // // // //                         <span className="text-slate-600">✓ {labels[k]}</span>
 // // // // // // //                         <span className="font-bold text-slate-900">
-// // // // // // //                           {Number(limits[k] ?? 0)} / month
+// // // // // // //                           {Number(limits[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // // // // //                         </span>
 // // // // // // //                       </div>
 // // // // // // //                     ))}
@@ -1167,7 +1167,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // // //                     <td className="px-5 py-3 text-slate-700">{labels[k]}</td>
 // // // // // // //                     {visible.map((plan) => (
 // // // // // // //                       <td key={plan._id} className="px-5 py-3 text-center">
-// // // // // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / month
+// // // // // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // // // // //                       </td>
 // // // // // // //                     ))}
 // // // // // // //                   </tr>
@@ -1431,7 +1431,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // //           </h1>
 // // // // // //           <p className="text-sm text-slate-500 mt-1">
 // // // // // //             {audience === "b2b" ? "Partner" : "User"} plan benefits, billing and
-// // // // // //             monthly AI usage
+// // // // // //             billing-cycle AI usage
 // // // // // //           </p>
 // // // // // //         </div> */}
 // // // // // //         <div className="flex gap-1 rounded-xl bg-white border border-slate-200 p-1">
@@ -1549,7 +1549,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // //                       >
 // // // // // //                         <span className="text-slate-600">✓ {labels[k]}</span>
 // // // // // //                         <span className="font-bold text-slate-900">
-// // // // // //                           {Number(limits[k] ?? 0)} / month
+// // // // // //                           {Number(limits[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // // // //                         </span>
 // // // // // //                       </div>
 // // // // // //                     ))}
@@ -1596,7 +1596,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // // //                     <td className="px-5 py-3 text-slate-700">{labels[k]}</td>
 // // // // // //                     {visible.map((plan) => (
 // // // // // //                       <td key={plan._id} className="px-5 py-3 text-center">
-// // // // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / month
+// // // // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // // // //                       </td>
 // // // // // //                     ))}
 // // // // // //                   </tr>
@@ -1877,7 +1877,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // //           </h1>
 // // // // //           <p className="text-sm text-slate-500 mt-1">
 // // // // //             {audience === "b2b" ? "Partner" : "User"} plan benefits, billing and
-// // // // //             monthly AI usage
+// // // // //             billing-cycle AI usage
 // // // // //           </p>
 // // // // //         </div> */}
 // // // // //         <div className="flex gap-1 rounded-xl bg-white border border-slate-200 p-1">
@@ -1995,7 +1995,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // //                       >
 // // // // //                         <span className="text-slate-600">✓ {labels[k]}</span>
 // // // // //                         <span className="font-bold text-slate-900">
-// // // // //                           {Number(limits[k] ?? 0)} / month
+// // // // //                           {Number(limits[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // // //                         </span>
 // // // // //                       </div>
 // // // // //                     ))}
@@ -2042,7 +2042,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // // //                     <td className="px-5 py-3 text-slate-700">{labels[k]}</td>
 // // // // //                     {visible.map((plan) => (
 // // // // //                       <td key={plan._id} className="px-5 py-3 text-center">
-// // // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / month
+// // // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // // //                       </td>
 // // // // //                     ))}
 // // // // //                   </tr>
@@ -2343,7 +2343,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // //           </h1>
 // // // //           <p className="text-sm text-slate-500 mt-1">
 // // // //             {audience === "b2b" ? "Partner" : "User"} plan benefits, billing and
-// // // //             monthly AI usage
+// // // //             billing-cycle AI usage
 // // // //           </p>
 // // // //         </div> */}
 // // // //         <div className="flex gap-1 rounded-xl bg-white border border-slate-200 p-1">
@@ -2461,7 +2461,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // //                       >
 // // // //                         <span className="text-slate-600">✓ {labels[k]}</span>
 // // // //                         <span className="font-bold text-slate-900">
-// // // //                           {Number(limits[k] ?? 0)} / month
+// // // //                           {Number(limits[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // //                         </span>
 // // // //                       </div>
 // // // //                     ))}
@@ -2508,7 +2508,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // // //                     <td className="px-5 py-3 text-slate-700">{labels[k]}</td>
 // // // //                     {visible.map((plan) => (
 // // // //                       <td key={plan._id} className="px-5 py-3 text-center">
-// // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / month
+// // // //                         {Number(plan.featureLimits?.[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // // //                       </td>
 // // // //                     ))}
 // // // //                   </tr>
@@ -2809,7 +2809,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // //           </h1>
 // // //           <p className="text-sm text-slate-500 mt-1">
 // // //             {audience === "b2b" ? "Partner" : "User"} plan benefits, billing and
-// // //             monthly AI usage
+// // //             billing-cycle AI usage
 // // //           </p>
 // // //         </div> */}
 // // //         <div className="flex gap-1 rounded-xl bg-white border border-slate-200 p-1">
@@ -2927,7 +2927,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // //                       >
 // // //                         <span className="text-slate-600">✓ {labels[k]}</span>
 // // //                         <span className="font-bold text-slate-900">
-// // //                           {Number(limits[k] ?? 0)} / month
+// // //                           {Number(limits[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // //                         </span>
 // // //                       </div>
 // // //                     ))}
@@ -2974,7 +2974,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // // //                     <td className="px-5 py-3 text-slate-700">{labels[k]}</td>
 // // //                     {visible.map((plan) => (
 // // //                       <td key={plan._id} className="px-5 py-3 text-center">
-// // //                         {Number(plan.featureLimits?.[k] ?? 0)} / month
+// // //                         {Number(plan.featureLimits?.[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // // //                       </td>
 // // //                     ))}
 // // //                   </tr>
@@ -3297,7 +3297,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // //           </h1>
 // //           <p className="text-sm text-slate-500 mt-1">
 // //             {audience === "b2b" ? "Partner" : "User"} plan benefits, billing and
-// //             monthly AI usage
+// //             billing-cycle AI usage
 // //           </p>
 // //         </div> */}
 // //         <div className="flex gap-1 rounded-xl bg-white border border-slate-200 p-1">
@@ -3429,7 +3429,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // //                       >
 // //                         <span className="opacity-80">✓ {labels[k]}</span>
 // //                         <span className="font-bold [color:inherit]">
-// //                           {Number(limits[k] ?? 0)} / month
+// //                           {Number(limits[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // //                         </span>
 // //                       </div>
 // //                     ))}
@@ -3476,7 +3476,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 // //                     <td className="px-5 py-3 text-slate-700">{labels[k]}</td>
 // //                     {visible.map((plan) => (
 // //                       <td key={plan._id} className="px-5 py-3 text-center">
-// //                         {Number(plan.featureLimits?.[k] ?? 0)} / month
+// //                         {Number(plan.featureLimits?.[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 // //                       </td>
 // //                     ))}
 // //                   </tr>
@@ -3891,7 +3891,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 //           </h1>
 //           <p className="text-sm text-slate-500 mt-1">
 //             {audience === "b2b" ? "Partner" : "User"} plan benefits, billing and
-//             monthly AI usage
+//             billing-cycle AI usage
 //           </p>
 //         </div> */}
 //         <div className="flex gap-1 rounded-xl bg-white border border-slate-200 p-1">
@@ -4032,7 +4032,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 //                       >
 //                         <span className="opacity-80">✓ {labels[k]}</span>
 //                         <span className="font-bold [color:inherit]">
-//                           {Number(limits[k] ?? 0)} / month
+//                           {Number(limits[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 //                         </span>
 //                       </div>
 //                     ))}
@@ -4079,7 +4079,7 @@ import { appAlert, appConfirm, appPrompt } from "../../lib/dialogs";
 //                     <td className="px-5 py-3 text-slate-700">{labels[k]}</td>
 //                     {visible.map((plan) => (
 //                       <td key={plan._id} className="px-5 py-3 text-center">
-//                         {Number(plan.featureLimits?.[k] ?? 0)} / month
+//                         {Number(plan.featureLimits?.[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
 //                       </td>
 //                     ))}
 //                   </tr>
@@ -4489,7 +4489,7 @@ export default function SubscriptionManager({
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             {audience === "b2b" ? "Partner" : "User"} plan benefits, billing and
-            monthly AI usage
+            billing-cycle AI usage
           </p>
         </div> */}
         <div className="flex gap-1 rounded-xl bg-white border border-slate-200 p-1">
@@ -4630,11 +4630,12 @@ export default function SubscriptionManager({
                       >
                         <span className="opacity-80">✓ {labels[k]}</span>
                         <span className="font-bold [color:inherit]">
-                          {Number(limits[k] ?? 0)} / month
+                          {Number(limits[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
                         </span>
                       </div>
                     ))}
                   </div>
+                  {(plan.features || []).map((label, i) => <div key={i} className="text-xs py-1">✓ {label}</div>)}
                   <button
                     disabled={busy !== "" || plan._id === activeId}
                     onClick={() => buy(plan)}
@@ -4677,7 +4678,7 @@ export default function SubscriptionManager({
                     <td className="px-5 py-3 text-slate-700">{labels[k]}</td>
                     {visible.map((plan) => (
                       <td key={plan._id} className="px-5 py-3 text-center">
-                        {Number(plan.featureLimits?.[k] ?? 0)} / month
+                        {Number(plan.featureLimits?.[k] ?? 0)} / {plan.planType === "yearly" ? "year" : "month"}
                       </td>
                     ))}
                   </tr>

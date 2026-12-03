@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { seoPages } from "../lib/seoPages";
 import Logo from "./Logo";
 import {usePublicConfig} from "../lib/publicConfig";
 
@@ -20,7 +22,7 @@ export default function Navbar({
 }) {
   const [open, setOpen] = useState(false);
   const site=usePublicConfig();
-  useEffect(()=>{if(site.websiteTitle)document.title=site.websiteTitle;},[site.websiteTitle]);
+
 
   const handleClick = (link) => {
     onNavigate(link);
@@ -47,9 +49,10 @@ export default function Navbar({
           <div className="hidden xl:flex items-center gap-7 2xl:gap-8 text-[15px] font-medium tracking-wide">
 
             {links.map((link) => (
-              <button
+              <Link
                 key={link}
-                onClick={() => handleClick(link)}
+                to={seoPages[link].path}
+                onClick={() => setOpen(false)}
                 className={`relative whitespace-nowrap transition-colors duration-200 ${
                   activePage === link
                     ? "text-blue-600 font-semibold"
@@ -62,7 +65,7 @@ export default function Navbar({
                 {activePage === link && (
                   <span className="absolute left-0 right-0 -bottom-1 h-[2px] bg-blue-600 rounded-full" />
                 )}
-              </button>
+              </Link>
             ))}
 
           </div>
@@ -118,9 +121,10 @@ export default function Navbar({
 
             {/* MOBILE LINKS */}
             {links.map((link) => (
-              <button
+              <Link
                 key={link}
-                onClick={() => handleClick(link)}
+                to={seoPages[link].path}
+                onClick={() => setOpen(false)}
                 className={`text-sm text-left px-3 py-2.5 rounded-lg transition-all duration-200 ${
                   activePage === link
                     ? "text-blue-600 bg-blue-50 font-semibold"
@@ -128,7 +132,7 @@ export default function Navbar({
                 }`}
               >
                 {link}
-              </button>
+              </Link>
             ))}
 
 

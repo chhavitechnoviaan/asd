@@ -1,20 +1,19 @@
 import {useEffect,useState} from "react";
 import logo from "../assets/logo.png";
-import {apiBase,DEFAULT_SITE} from "../lib/publicConfig";
+import {refreshPublicConfig,DEFAULT_SITE} from "../lib/publicConfig";
 
 /** Screen appears only while initial public branding is loading, maximum 3 seconds. */
 export default function BrandLoadingScreen({children}){
  const [branding,setBranding]=useState(DEFAULT_SITE),[ready,setReady]=useState(false);
  useEffect(()=>{
   let active=true;
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>{controller.abort();if(active)setReady(true)},3000);
-  fetch(`${apiBase()}/public-config`,{signal:controller.signal,cache:"no-store"})
-   .then(r=>{if(!r.ok)throw Error("Branding unavailable");return r.json()})
-   .then(body=>{if(active&&body?.data)setBranding({...DEFAULT_SITE,...body.data})})
-   .catch(()=>{})
-   .finally(()=>{clearTimeout(timeout);if(active)setReady(true)});
-  return()=>{active=false;controller.abort();clearTimeout(timeout)};
+  const timeout=setTimeout(()=>{if(active)setReady(true)},3000);
+  void (async()=>{
+   try { const config=await refreshPublicConfig(); if(active)setBranding(config); }
+   catch(error){ if(error?.name!=="AbortError") console.warn("Branding unavailable",error); }
+   finally { clearTimeout(timeout); if(active)setReady(true); }
+  })();
+  return()=>{active=false;clearTimeout(timeout)};
  },[]);
  if(ready)return children;
  return <div role="status" aria-label="Loading CargoMate" className="fixed inset-0 z-[9999] bg-[#F9FAFB] flex items-center justify-center">

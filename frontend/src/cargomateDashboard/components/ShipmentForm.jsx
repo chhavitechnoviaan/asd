@@ -25703,6 +25703,7 @@ function DocumentsUpload({
             return (
               <div
                 key={documentKey}
+                data-document-label={documentLabel}
                 className={`group flex flex-col justify-between rounded-xl border p-3.5 text-center transition-all duration-150 ${
                   isUploaded
                     ? "border-emerald-200 bg-emerald-50/30"
@@ -25816,7 +25817,7 @@ function DocumentsUpload({
   );
 }
 
-function ShipmentValidationModal({ errors, onClose }) {
+function ShipmentValidationModal({ errors, onClose, onComplete }) {
   if (!errors?.length) return null;
 
   const groups = [
@@ -25945,7 +25946,7 @@ function ShipmentValidationModal({ errors, onClose }) {
           </p>
           <button
             type="button"
-            onClick={onClose}
+            onClick={onComplete}
             className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
           >
             Okay, I’ll complete them
@@ -26923,6 +26924,7 @@ function QuickTipsCard() {
 function Header({
   setActiveTab,
   setShipment,
+  onCancel,
   handleSaveDraft,
   handleAnalyze,
   onShipmentAnalysis,
@@ -26968,15 +26970,7 @@ function Header({
                 Save Draft
               </button>
 
-              <button
-                type="button"
-                onClick={handleAnalyze}
-                disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-all disabled:opacity-50"
-              >
-                <FiZap size={14} />
-                Analyze Shipment
-              </button>
+
             </>
           )}
 
@@ -26998,9 +26992,11 @@ function Header({
           <button
             type="button"
             onClick={() => {
+              if (onCancel) { onCancel(); return; }
               setShipment?.("");
               setActiveTab?.(currentTab);
             }}
+            disabled={loading}
             className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50/50 px-3 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-100/70 transition-all"
           >
             <FiX size={14} />
@@ -27041,6 +27037,7 @@ export default function Shipment({
   currentTab,
   editShipmentId = null,
   onSaved,
+  onCancel,
   isAdmin = false,
   accountType: accountTypeOverride = "",
 }) {
@@ -27612,6 +27609,33 @@ additionalInformation: {
     return missing;
   };
 
+  const focusMissingField = () => {
+    const first = validationErrors[0];
+    setShowValidationModal(false);
+    if (!first) return;
+    requestAnimationFrame(() => {
+      const root = document.querySelector('[data-shipment-fields]');
+      if (!root) return;
+      const normalize = value => String(value || '').replace(/\*/g, '').trim().toLowerCase();
+      const aliases = {'Invoice Value must be greater than 0':'Invoice Value','Destination Port / Airport':'Destination Port / Airport / Terminal'};
+      const wanted = normalize(aliases[first] || first);
+      const dimension = {'Package Length':'Length','Package Width':'Width','Package Height':'Height'}[first];
+      let target = dimension ? root.querySelector(`input[placeholder="${dimension}"]`) : null;
+      if (!target) {
+        const label = [...root.querySelectorAll('label')].find(el => normalize(el.textContent) === wanted);
+        target = label?.parentElement?.querySelector('input:not([type="hidden"]), select, textarea, button');
+      }
+      if (!target && first.endsWith(' document')) {
+        const card = [...root.querySelectorAll('[data-document-label]')].find(el => normalize(el.dataset.documentLabel) === normalize(first.slice(0,-9)));
+        target = card?.querySelector('button');
+      }
+      if (target) {
+        target.scrollIntoView({behavior:'smooth',block:'center'});
+        target.focus({preventScroll:true});
+      }
+    });
+  };
+
   const handleSubmit = async () => {
     const missingFields = validateShipmentBeforeSubmit();
     if (missingFields.length > 0) {
@@ -27745,6 +27769,7 @@ additionalInformation: {
         <Header
           setActiveTab={setActiveTab}
           setShipment={setShipment}
+          onCancel={onCancel}
           handleSaveDraft={handleSaveDraft}
           handleAnalyze={handleAnalyze}
           onShipmentAnalysis={isAdmin ? undefined : () => setShowShipmentAnalysis(true)}
@@ -27756,7 +27781,7 @@ additionalInformation: {
         />
 
         {/* FULL-WIDTH SHIPMENT FORM */}
-        <div className="w-full">
+        <div className="w-full" data-shipment-fields>
           <div className="w-full space-y-6">
             <BasicShipmentDetails
               formData={formData}
@@ -27792,9 +27817,7 @@ additionalInformation: {
               onDelete={handleDeleteDocument}
               deletingDocumentKey={deletingDocumentKey}
             />
-{accountType === "b2b" && (
-  <AIOutputAnalysis analysis={analysis} />
-)}
+
 
             <ProductDetails
               formData={formData}
@@ -27810,6 +27833,7 @@ additionalInformation: {
 
         <ShipmentValidationModal
           errors={showValidationModal ? validationErrors : []}
+          onComplete={focusMissingField}
           onClose={() => setShowValidationModal(false)}
         />
 

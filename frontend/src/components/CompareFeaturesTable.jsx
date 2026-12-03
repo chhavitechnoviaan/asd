@@ -211,7 +211,7 @@
 // //                                 <span className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-teal-400/15 bg-teal-400/[0.07] px-3 py-1.5 text-xs font-semibold text-[#99F6E4]">
 // //                                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
 
-// //                                   {String(value)} / month
+// //                                   {String(value)} / {billing === "yearly" ? "year" : "month"}
 // //                                 </span>
 // //                               )}
 // //                             </td>
@@ -520,7 +520,7 @@
 
 //                                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1677C8]" />
 
-//                                   {String(value)} / month
+//                                   {String(value)} / {billing === "yearly" ? "year" : "month"}
 
 //                                 </span>
 
@@ -845,7 +845,7 @@ export default function CompareFeaturesTable({
 
                                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#60A5FA]" />
 
-                                  {String(value)} / month
+                                  {String(value)} / {billing === "yearly" ? "year" : "month"}
                                 </span>
                               )}
                             </td>

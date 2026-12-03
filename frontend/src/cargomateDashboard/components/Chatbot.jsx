@@ -3512,7 +3512,7 @@ export default function CargoMateChat() {
 
     API.get("/ads/placement", {
 
-      params: { location: CHATBOT_AD_LOCATION },
+      params: { location: window.location.pathname.toLowerCase().includes("b2b") ? "B2B Dashboard - AI Chatbot" : CHATBOT_AD_LOCATION },
 
     })
 
@@ -4220,7 +4220,7 @@ export default function CargoMateChat() {
                       <div className="group relative isolate min-h-[190px] overflow-hidden bg-slate-950">
                         {imageUrl ? (
                           <img src={imageUrl} alt={title} loading="lazy"
-                            className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            className="absolute inset-0 -z-20 h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
                             onError={(event) => { event.currentTarget.style.display = "none"; }} />
                         ) : (
                           <div className="absolute inset-0 -z-20 bg-gradient-to-br from-blue-950 via-slate-900 to-teal-900" />

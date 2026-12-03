@@ -127,6 +127,7 @@ const formatDate = (date) => {
 
     discount: 0,
     tax: 0,
+    gstType: "none",
 
     notes: "",
 
@@ -166,12 +167,12 @@ All disputes are subject to applicable jurisdiction.`,
     return (
       subtotal -
       Number(formData.discount || 0) +
-      Number(formData.tax || 0)
+      (formData.gstType === "none" ? 0 : Math.round(Math.max(0,subtotal-Number(formData.discount||0))*Number(formData.tax||0))/100)
     );
   }, [
     subtotal,
     formData.discount,
-    formData.tax,
+    formData.tax, formData.gstType,
   ]);
 
   const formatCurrency = (amount) => {
@@ -338,8 +339,8 @@ All disputes are subject to applicable jurisdiction.`,
         discount:
           Number(formData.discount || 0),
   
-        tax:
-          Number(formData.tax || 0),
+        gstRate: Number(formData.tax || 0), gstType: formData.gstType,
+        tax: 0,
   
         notes:
           formData.notes?.trim() || "",
@@ -468,8 +469,8 @@ All disputes are subject to applicable jurisdiction.`,
         discount:
           Number(formData.discount || 0),
   
-        tax:
-          Number(formData.tax || 0),
+        gstRate: Number(formData.tax || 0), gstType: formData.gstType,
+        tax: 0,
   
         notes:
           formData.notes?.trim() || "",
@@ -838,7 +839,7 @@ const approvedDate = getValue(
                   </select>
                 </FormField>
                 <FormField label="Freight quote">
-                  <input type="number" min="0" name="freightQuote" value={formData.freightQuote} onChange={handleChange} placeholder="Enter freight quote" className={fieldClass} />
+                  <input type="number" min="0" name="freightQuote" value={subtotal} readOnly placeholder="Enter freight quote" className={fieldClass} />
                 </FormField>
                 <FormField label="Valid from">
                   <input type="date" name="validFrom" value={formData.validFrom} onChange={handleChange} className={fieldClass} />
@@ -953,8 +954,9 @@ const approvedDate = getValue(
                   <FormField label="Discount">
                     <input type="number" min="0" name="discount" value={formData.discount} onChange={handleChange} className={fieldClass} />
                   </FormField>
-                  <FormField label="Tax">
-                    <input type="number" min="0" name="tax" value={formData.tax} onChange={handleChange} className={fieldClass} />
+                  <FormField label="GST type"><select name="gstType" value={formData.gstType} onChange={handleChange} className={fieldClass}><option value="none">No GST</option><option value="split">CGST + SGST</option><option value="igst">IGST</option></select></FormField>
+                  <FormField label="GST (%)">
+                    <input type="number" min="0" max="100" step="0.01" name="tax" value={formData.tax} onChange={handleChange} className={fieldClass} />
                   </FormField>
                   <div className="rounded-xl bg-[#123653] p-4 text-white">
                     <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-blue-100/70">Total quotation value</p>

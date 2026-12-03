@@ -2,12 +2,12 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 // // import Swal from "sweetalert2";
 // // import { glassSuccess, glassError } from "../../utils/glassAlert";
 // // import { useEffect, useMemo, useState } from "react";
-// // import { FiSearch, FiEdit, FiActivity, FiTrash2 } from "react-icons/fi";
+// // import { FiCreditCard, FiSearch, FiEdit, FiActivity, FiTrash2 } from "react-icons/fi";
 // // import { RxCross1 } from "react-icons/rx";
 // // import { toast } from "react-toastify";
 // // import API from "../../api/axios";
 
-// // const ITEMS_PER_PAGE = 5;
+// // const ITEMS_PER_PAGE = 10;
 
 // // function StatCard({ label, value, sub, subColor = "text-green-600" }) {
 // //   return (
@@ -226,7 +226,8 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 // //             </div>
 // //           </div>
 
-// //           {/* Subscription */}
+// //           {canReset && <button type="button" className="border rounded px-2 py-1" onClick={async()=>{const r=await Swal.fire({title:"Change user password",html:'<input id="newpw" type="password" class="swal2-input" placeholder="New password"><input id="confpw" type="password" class="swal2-input" placeholder="Confirm password"><input id="pwreason" class="swal2-input" placeholder="Reason">',showCancelButton:true,preConfirm:()=>{const password=document.getElementById("newpw").value;const reason=document.getElementById("pwreason").value.trim();if(password.length<12||password.length>72||password!==document.getElementById("confpw").value||!reason){Swal.showValidationMessage("Enter matching 12–72 character passwords and reason");return false;}return {password,reason};}});if(r.isConfirmed){try{await API.put(`/users/reset-password/${user._id}`,r.value);await glassSuccess("Password changed");}catch(e){await glassError(e.response?.data?.message||"Password change failed");}}}}>Change Password</button>}
+          {/* Subscription */}
 // //           <div className="border-t pt-4">
 // //             <p className="text-sm font-medium mb-3">
 // //               Subscription Plan
@@ -901,7 +902,7 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 // //                       </td>
 
 // //                       <td>
-// //                         <div className="flex items-center gap-3">{canEdit && <button title="Edit User" onClick={()=>setEditUser(user)}><FiEdit className="text-teal-600 text-lg"/></button>}{canDelete && <button title="Deactivate User" onClick={()=>deactivateUser(user)}><FiTrash2 className="text-red-500 text-lg"/></button>}{!canEdit && !canDelete && <span className="text-xs text-slate-500">View only</span>}</div>
+// //                         <div className="flex items-center gap-3">{(canEdit || (canView && permissions?.changePassword===true)) && <button title="Edit User" onClick={()=>setEditUser(user)}><FiEdit className="text-teal-600 text-lg"/></button>}{canDelete && <button title="Deactivate User" onClick={()=>deactivateUser(user)}><FiTrash2 className="text-red-500 text-lg"/></button>}{!canEdit && !canDelete && <span className="text-xs text-slate-500">View only</span>}</div>
 // //                       </td>
 // //                     </tr>
 // //                   )
@@ -964,9 +965,11 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 
 // //       {/* EDIT DRAWER */}
 
-// //       {canEdit && editUser && (
+// //       {(canEdit || (canView && permissions?.changePassword===true)) && editUser && (
 // //         <EditDrawer
-// //           user={editUser}
+// //           canReset={permissions===null || (canView && permissions?.changePassword===true)}
+//           canEdit={canEdit}
+//           user={editUser}
 // //           onClose={() =>
 // //             setEditUser(null)
 // //           }
@@ -983,12 +986,12 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 // import Swal from "sweetalert2";
 // import { glassSuccess, glassError } from "../../utils/glassAlert";
 // import { useEffect, useMemo, useState } from "react";
-// import { FiSearch, FiEdit, FiActivity, FiTrash2 } from "react-icons/fi";
+// import { FiCreditCard, FiSearch, FiEdit, FiActivity, FiTrash2 } from "react-icons/fi";
 // import { RxCross1 } from "react-icons/rx";
 // import { toast } from "react-toastify";
 // import API from "../../api/axios";
 
-// const ITEMS_PER_PAGE = 5;
+// const ITEMS_PER_PAGE = 10;
 
 // function StatCard({ label, value, sub, subColor = "text-green-600" }) {
 //   return (
@@ -1206,7 +1209,8 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 //             </div>
 //           </div>
 
-//           {/* Subscription */}
+//           {canReset && <button type="button" className="border rounded px-2 py-1" onClick={async()=>{const r=await Swal.fire({title:"Change user password",html:'<input id="newpw" type="password" class="swal2-input" placeholder="New password"><input id="confpw" type="password" class="swal2-input" placeholder="Confirm password"><input id="pwreason" class="swal2-input" placeholder="Reason">',showCancelButton:true,preConfirm:()=>{const password=document.getElementById("newpw").value;const reason=document.getElementById("pwreason").value.trim();if(password.length<12||password.length>72||password!==document.getElementById("confpw").value||!reason){Swal.showValidationMessage("Enter matching 12–72 character passwords and reason");return false;}return {password,reason};}});if(r.isConfirmed){try{await API.put(`/users/reset-password/${user._id}`,r.value);await glassSuccess("Password changed");}catch(e){await glassError(e.response?.data?.message||"Password change failed");}}}}>Change Password</button>}
+          {/* Subscription */}
 //           <div className="border-t pt-4">
 //             <p className="text-sm font-medium mb-3">
 //               Subscription Plan
@@ -1881,7 +1885,7 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 //                       </td>
 
 //                       <td>
-//                         <div className="flex items-center gap-3">{canEdit && <button title="Edit User" onClick={()=>setEditUser(user)}><FiEdit className="text-teal-600 text-lg"/></button>}{canDelete && <button title="Deactivate User" onClick={()=>deactivateUser(user)}><FiTrash2 className="text-red-500 text-lg"/></button>}{!canEdit && !canDelete && <span className="text-xs text-slate-500">View only</span>}</div>
+//                         <div className="flex items-center gap-3">{(canEdit || (canView && permissions?.changePassword===true)) && <button title="Edit User" onClick={()=>setEditUser(user)}><FiEdit className="text-teal-600 text-lg"/></button>}{canDelete && <button title="Deactivate User" onClick={()=>deactivateUser(user)}><FiTrash2 className="text-red-500 text-lg"/></button>}{!canEdit && !canDelete && <span className="text-xs text-slate-500">View only</span>}</div>
 //                       </td>
 //                     </tr>
 //                   )
@@ -1944,8 +1948,10 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 
 //       {/* EDIT DRAWER */}
 
-//       {canEdit && editUser && (
+//       {(canEdit || (canView && permissions?.changePassword===true)) && editUser && (
 //         <EditDrawer
+//           canReset={permissions===null || (canView && permissions?.changePassword===true)}
+//           canEdit={canEdit}
 //           user={editUser}
 //           onClose={() =>
 //             setEditUser(null)
@@ -1965,13 +1971,13 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 import Swal from "sweetalert2";
 import { glassSuccess, glassError } from "../../utils/glassAlert";
 import { useEffect, useMemo, useState } from "react";
-import { FiSearch, FiEdit, FiActivity, FiTrash2 } from "react-icons/fi";
+import { FiCreditCard, FiSearch, FiEdit, FiActivity, FiTrash2 } from "react-icons/fi";
 import { RxCross1 } from "react-icons/rx";
 import { toast } from "react-toastify";
 import API from "../../api/axios";
 import { CustomerPlanDialog } from "./AdminCustomerPlanEditor";
 
-const ITEMS_PER_PAGE = 5;
+const ITEMS_PER_PAGE = 10;
 
 function StatCard({ label, value, sub, subColor = "text-green-600" }) {
   return (
@@ -2036,6 +2042,7 @@ function EditDrawer({
   onClose,
   onUpdated,
   onPlanUpdated,
+  canReset, canEdit,
 }) {
   const [form, setForm] = useState({
     name: user.name || "",
@@ -2048,6 +2055,7 @@ function EditDrawer({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!canEdit) return;
 
     try {
       setSaving(true);
@@ -2191,6 +2199,7 @@ function EditDrawer({
             </div>
           </div>
 
+          {canReset && <button type="button" className="border rounded px-2 py-1" onClick={async()=>{const r=await Swal.fire({title:"Change user password",html:'<input id="newpw" type="password" class="swal2-input" placeholder="New password"><input id="confpw" type="password" class="swal2-input" placeholder="Confirm password"><input id="pwreason" class="swal2-input" placeholder="Reason">',showCancelButton:true,preConfirm:()=>{const password=document.getElementById("newpw").value;const reason=document.getElementById("pwreason").value.trim();if(password.length<12||password.length>72||password!==document.getElementById("confpw").value||!reason){Swal.showValidationMessage("Enter matching 12–72 character passwords and reason");return false;}return {password,reason};}});if(r.isConfirmed){try{await API.put(`/users/reset-password/${user._id}`,r.value);await glassSuccess("Password changed");}catch(e){await glassError(e.response?.data?.message||"Password change failed");}}}}>Change Password</button>}
           {/* Subscription */}
           <div className="border-t pt-4">
             <p className="text-sm font-medium mb-3">
@@ -2203,7 +2212,7 @@ function EditDrawer({
 
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || !canEdit}
             className="w-full bg-teal-500 hover:bg-teal-600 disabled:opacity-60 text-white py-2.5 rounded mt-2"
           >
             {saving
@@ -2228,6 +2237,11 @@ export default function UsersSection({permissions=null}) {
 
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [planFilter,setPlanFilter]=useState("");
+  const [accountFilter,setAccountFilter]=useState("");
+  const [from,setFrom]=useState(""); const [to,setTo]=useState("");
+
+  useEffect(()=>setPage(1),[planFilter,accountFilter,from,to]);
 
   const [editUser, setEditUser] = useState(null);
 
@@ -2242,16 +2256,15 @@ export default function UsersSection({permissions=null}) {
     try {
       setLoading(true);
 
-      const res = await API.get("/users", {
+      let usersData=[]; let nextPage=1; let pages=1; do { const res = await API.get("/users", {
         params: {
-          page: 1,
+          page: nextPage,
           limit: 1000,
           search: "",
         },
       });
 
-      const usersData =
-        res.data?.data?.users || [];
+      usersData.push(...(res.data?.data?.users || [])); pages=res.data?.data?.pagination?.pages||1; nextPage++; } while(nextPage<=pages);
 
       /*
         Sirf normal USER role wale users.
@@ -2296,24 +2309,8 @@ export default function UsersSection({permissions=null}) {
   const filteredUsers = useMemo(() => {
     const query = search.toLowerCase().trim();
 
-    if (!query) {
-      return allUsers;
-    }
-
-    return allUsers.filter((user) =>
-      [
-        user.name,
-        user.email,
-        user.phone,
-        user.plan,
-        user.status,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase()
-        .includes(query)
-    );
-  }, [allUsers, search]);
+    return allUsers.filter(user => (!query || [user.name,user.email,user.phone].filter(Boolean).join(" ").toLowerCase().includes(query)) && (!planFilter || (user.purchasedPlan||"Free")===planFilter) && (!accountFilter || String(user.status).toLowerCase()===accountFilter) && (!from || new Date(user.createdAt)>=new Date(from)) && (!to || new Date(user.createdAt)<=new Date(to))).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  }, [allUsers, search,planFilter,accountFilter,from,to]);
 
   /*
     Frontend pagination
@@ -2763,7 +2760,7 @@ export default function UsersSection({permissions=null}) {
       {/* TABLE */}
 
       <div className="bg-white rounded-xl shadow p-4">
-        <div className="relative mb-4">
+        <div className="flex items-end gap-2 overflow-x-auto pb-3 mb-2"><div className="relative min-w-[210px] flex-1">
           <FiSearch className="absolute left-3 top-3 text-gray-400" />
 
           <input
@@ -2781,8 +2778,8 @@ export default function UsersSection({permissions=null}) {
           />
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs sm:text-sm">
+        <div className="flex items-end gap-2 shrink-0 text-xs"><label className="flex flex-col gap-1">Created from (local time)<input type="datetime-local" className="border rounded-lg p-2" value={from} onChange={e=>setFrom(e.target.value)} /></label><label className="flex flex-col gap-1">Created to (local time)<input type="datetime-local" className="border rounded-lg p-2" value={to} onChange={e=>setTo(e.target.value)} /></label><label>Subscription plan<select className="block w-full border rounded-lg p-2" value={planFilter} onChange={e=>setPlanFilter(e.target.value)}><option value="">All plans</option>{[...new Set(allUsers.map(u=>u.purchasedPlan||"Free"))].sort().map(p=><option key={p}>{p}</option>)}</select></label><label>Status<select className="block w-full border rounded-lg p-2" value={accountFilter} onChange={e=>setAccountFilter(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label><button type="button" className="border rounded-lg p-2" onClick={()=>{setFrom("");setTo("");setSearch("");setPlanFilter("");setAccountFilter("");}}>Reset filters</button></div></div><div className="overflow-x-auto">
+          <table className="w-full min-w-[1050px] text-xs sm:text-sm [&_td]:px-3 [&_th]:px-3 [&_tr:hover]:bg-slate-50">
             <thead className="text-gray-500 text-left">
               <tr>
                 <th className="py-2">
@@ -2870,7 +2867,7 @@ export default function UsersSection({permissions=null}) {
                       </td>
 
                       <td>
-                        <div className="flex items-center gap-3">{canEdit && <button title="Edit User" onClick={()=>setEditUser(user)}><FiEdit className="text-teal-600 text-lg"/></button>}{canDelete && <button title="Deactivate User" onClick={()=>deactivateUser(user)}><FiTrash2 className="text-red-500 text-lg"/></button>}<button type="button" disabled={!canChangePlan} title={canChangePlan ? "Change Plan" : "Change Plan permission required"} onClick={()=>setPlanCustomer(user)} className="rounded-lg border border-teal-200 px-2 py-1 text-xs text-teal-700 disabled:opacity-40 disabled:cursor-not-allowed">Change Plan</button>{!canEdit && !canDelete && !canChangePlan && <span className="text-xs text-slate-500">View only</span>}</div>
+                        <div className="flex items-center gap-3">{(canEdit || (canView && permissions?.changePassword===true)) && <button title="Edit User" onClick={()=>setEditUser(user)}><FiEdit className="text-teal-600 text-lg"/></button>}{canDelete && <button title="Deactivate User" onClick={()=>deactivateUser(user)}><FiTrash2 className="text-red-500 text-lg"/></button>}<button type="button" disabled={!canChangePlan} title={canChangePlan ? "Change Plan" : "Change Plan permission required"} onClick={()=>setPlanCustomer(user)} className="rounded-lg border border-teal-200 px-2 py-1 text-xs text-teal-700 disabled:opacity-40 disabled:cursor-not-allowed"><FiCreditCard size={18} aria-label="Change Plan"/></button>{!canEdit && !canDelete && !canChangePlan && <span className="text-xs text-slate-500">View only</span>}</div>
                       </td>
                     </tr>
                   )
@@ -2934,8 +2931,10 @@ export default function UsersSection({permissions=null}) {
       {/* EDIT DRAWER */}
 
       {canChangePlan && planCustomer && <CustomerPlanDialog customer={planCustomer} audience="user" onClose={()=>setPlanCustomer(null)} onUpdated={fetchUsers} />}
-      {canEdit && editUser && (
+      {(canEdit || (canView && permissions?.changePassword===true)) && editUser && (
         <EditDrawer
+          canReset={permissions===null || (canView && permissions?.changePassword===true)}
+          canEdit={canEdit}
           user={editUser}
           onClose={() =>
             setEditUser(null)

@@ -68,6 +68,8 @@ const quotationSchema = new mongoose.Schema(
       default: 0,
     },
 
+    gstRate: Number,
+    gstType: String,
     tax: {
       type: Number,
       default: 0,

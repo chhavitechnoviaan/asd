@@ -15,7 +15,7 @@
 // // import { FiRotateCcw } from "react-icons/fi";
 
 // // import API from "../../api/axios";
-// // import { glassSuccess, glassError } from "../../utils/glassAlert";
+// // import { glassSuccess, glassError, glassToast } from "../../utils/glassAlert";
 // // import ComplienceRiskSetting from "./ComplienceRiskSetting"
 // // import AIAnalysisSettings from "./AiAnalysisSetting";
 // // import ShipmentFormSettings from "./ShipmentFormSettings";
@@ -155,7 +155,8 @@
 // //         const response = await API.post(`/admin-settings/branding/${kind}`, {image:reader.result});
 // //         const key = kind === "system" ? "systemLogo" : "loadingLogo";
 // //         setForm(prev => ({...prev,[key]: response.data?.data?.url || ""}));
-// //         await glassSuccess("Logo uploaded", "Branding image saved successfully");
+// //         await refreshPublicConfig();
+
 // //       } catch(error) {
 // //         await glassError("Upload failed",error?.response?.data?.message || "Check Cloudinary settings");
 // //       } finally { setLoading(false); }
@@ -2513,7 +2514,7 @@
 // import { FiRotateCcw } from "react-icons/fi";
 
 // import API from "../../api/axios";
-// import { glassSuccess, glassError } from "../../utils/glassAlert";
+// import { glassSuccess, glassError, glassToast } from "../../utils/glassAlert";
 // import ComplienceRiskSetting from "./ComplienceRiskSetting"
 // import AIAnalysisSettings from "./AiAnalysisSetting";
 // import ShipmentFormSettings from "./ShipmentFormSettings";
@@ -2652,7 +2653,8 @@
 //         const response = await API.post(`/admin-settings/branding/${kind}`, {image:reader.result});
 //         const key = kind === "system" ? "systemLogo" : "loadingLogo";
 //         setForm(prev => ({...prev,[key]: response.data?.data?.url || ""}));
-//         await glassSuccess("Logo uploaded", "Branding image saved successfully");
+//         await refreshPublicConfig();
+
 //       } catch(error) {
 //         await glassError("Upload failed",error?.response?.data?.message || "Check Cloudinary settings");
 //       } finally { setLoading(false); }
@@ -5011,7 +5013,8 @@ import { FiClock, FiMonitor, FiSmartphone, FiLogOut } from "react-icons/fi";
 import { FiRotateCcw } from "react-icons/fi";
 
 import API from "../../api/axios";
-import { glassSuccess, glassError } from "../../utils/glassAlert";
+import { refreshPublicConfig } from "../../../lib/publicConfig";
+import { glassSuccess, glassError, glassToast } from "../../utils/glassAlert";
 import ComplienceRiskSetting from "./ComplienceRiskSetting"
 import AIAnalysisSettings from "./AiAnalysisSetting";
 import ShipmentFormSettings from "./ShipmentFormSettings";
@@ -5149,7 +5152,8 @@ const [form, setForm] = useState({
         const response = await API.post(`/admin-settings/branding/${kind}`, {image:reader.result});
         const key = kind === "system" ? "systemLogo" : "loadingLogo";
         setForm(prev => ({...prev,[key]: response.data?.data?.url || ""}));
-        await glassSuccess("Logo uploaded", "Branding image saved successfully");
+        await refreshPublicConfig();
+        // Branding is saved silently; no success popup.
       } catch(error) {
         await glassError("Upload failed",error?.response?.data?.message || "Check Cloudinary settings");
       } finally { setLoading(false); }
@@ -5175,7 +5179,7 @@ const [form, setForm] = useState({
         websiteTitle: general.websiteTitle || "",
         description: general.description || "",
         socialUrl: general.socialUrl || "",
-        maintenanceMode: general.maintenanceMode || false,
+        maintenanceMode: general.maintenanceMode === true,
         systemLogo: general.systemLogo?.url || "",
         loadingLogo: general.loadingLogo?.url || "",
       });
@@ -5222,6 +5226,7 @@ const [form, setForm] = useState({
         maintenanceMode: form.maintenanceMode,
   
       });
+      await refreshPublicConfig();
   
       glassSuccess("Settings Updated");
   
@@ -5341,7 +5346,7 @@ setForm({
 
 ...form,
 
-maintenanceMode:value
+maintenanceMode:value === true
 
 })
 
@@ -5568,7 +5573,7 @@ const handleGoogleSave = async (creds) => {
       </div>
 
       <div className="mt-4 rounded-xl bg-[#F0FDFA] p-4 border border-teal-100"><p className="font-semibold text-sm text-[#002259]">SMTP email verification</p><p className="text-xs text-slate-500">Manage email verification in the SMTP Email tab; enabling it requires working outbound email delivery.</p></div>
-      <Modal
+      <div className="mt-4 rounded-xl border p-4 text-xs space-y-2"><p className="font-semibold">OAuth configuration</p><p>Authorized JavaScript origin: {window.location.origin}</p><p>Token verification endpoint: {API.defaults.baseURL}/auth/social</p><p>This integration uses browser SDK tokens, not a server redirect callback. Configure the website origin in your provider console.</p></div><Modal
         open={fbModal}
         onClose={() => setFbModal(false)}
         title="Configure Facebook Login"
@@ -5864,7 +5869,7 @@ forceInstructions:value
   const [loading, setLoading] = useState(false);
 
   const [form, setForm] = useState({
-    smtpHost: "",
+    smtpHost: "", fromEmail:"", fromName:"",
     port: 587,
     encryption: "TLS",
     username: "",
@@ -5890,7 +5895,7 @@ const fetchEmailSettings = async () => {
 
         setForm({
 
-            smtpHost:email?.smtp?.host || "",
+            smtpHost:email?.smtp?.host || "", fromEmail:email?.smtp?.fromEmail||"", fromName:email?.smtp?.fromName||"",
 
             port:email?.smtp?.port || 587,
 
@@ -5929,7 +5934,7 @@ const saveEmailSettings=async()=>{
 
           smtp:{
 
-              host:form.smtpHost,
+              host:form.smtpHost, fromEmail:form.fromEmail.trim(), fromName:form.fromName.trim(),
 
               port:Number(form.port),
 
@@ -6037,7 +6042,7 @@ const providerOptions = ["Twilio", "Nexmo", "Plivo", "MSG91"];
             />
           </div>
  
-          <div className="pt-1" style={{display:"none"}}>
+          <div className="grid sm:grid-cols-2 gap-3">{["fromEmail","fromName"].map(k=><label key={k} className="text-sm">{k==="fromEmail"?"From Email":"From Name"}<input type={k==="fromEmail"?"email":"text"} value={form[k]} onChange={e=>handleChange(k,e.target.value)} className="block w-full border rounded-lg p-2"/></label>)}</div><button type="button" className="border rounded-lg p-2 text-sm" onClick={async()=>{try{await API.post("/admin-settings/email/test");glassSuccess("Saved SMTP connection verified");}catch(e){glassError(e.response?.data?.message||"SMTP test failed");}}}>Test saved SMTP connection</button><div className="pt-1" style={{display:"none"}}>
             <p className="text-sm font-semibold text-gray-700 mb-3">SMS Gateway Setup</p>
  
             <div className="space-y-4">
@@ -7429,7 +7434,7 @@ export default function Settings() {
 
   return (
     <div className="min-h-screen bg-gray-50 ">
-      <div className="max-w-6xl mx-auto px-1 sm:px-1 py-1 sm:py-1">
+      <div className="w-full mx-auto px-1 sm:px-1 py-1 sm:py-1">
         {/* <div className="mb-5 sm:mb-6">
           <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Settings</h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Configure system settings and preferences</p>
@@ -7463,7 +7468,7 @@ export default function Settings() {
             )}
           </div>
 
-          <div className="hidden sm:block w-48 md:w-52 flex-shrink-0">
+          <div className="hidden sm:block w-52 lg:w-60 flex-shrink-0">
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
               {tabs.map((tab) => (
                 <button
@@ -7472,7 +7477,7 @@ export default function Settings() {
                   className={`w-full flex items-center gap-2.5 px-4 py-3 text-xs md:text-sm text-left transition-colors border-b border-gray-50 last:border-0 ${activeTab === tab.id ? "bg-teal-500 text-white" : "text-gray-600 hover:bg-gray-50"}`}
                 >
                   <span className={`flex-shrink-0 ${activeTab === tab.id ? "text-white" : "text-gray-400"}`}>{tab.icon}</span>
-                  <span className="truncate">{tab.label}</span>
+                  <span className="whitespace-normal text-left">{tab.label}</span>
                 </button>
               ))}
             </div>

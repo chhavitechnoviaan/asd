@@ -121,6 +121,8 @@ const aiSettingsSchema = new mongoose.Schema(
 );
 
 const smtpSchema = new mongoose.Schema({
+  fromEmail: {type:String,default:""},
+  fromName: {type:String,default:""},
 
   host:{
       type:String,

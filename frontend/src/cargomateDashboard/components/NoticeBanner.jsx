@@ -1,3 +1,4 @@
+import { mediaUrl } from "../utils/mediaUrl";
 import React, { useState, useEffect } from "react";
 import { Megaphone, X } from "lucide-react";
 import API from "../api/axios";
@@ -99,8 +100,9 @@ export default function NoticeBanner() {
               {/* Right Image */}
               <div className="sm:w-1/2 relative min-h-[160px] sm:min-h-full overflow-hidden">
                 <img
-                  src={notice.image ? (notice.image.startsWith("http") ? notice.image : `http://localhost:8000${notice.image}`) : defaultShipImg}
-                  alt="Shipping Vessel"
+                  src={notice.image ? (mediaUrl(notice.image)) : defaultShipImg}
+                  alt="Notice image"
+                  onError={e=>{if(e.currentTarget.getAttribute("src")!==defaultShipImg)e.currentTarget.src=defaultShipImg;}}
                   className="w-full h-full object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-[#0b1f3a] via-transparent to-transparent sm:block hidden" />

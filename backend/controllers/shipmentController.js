@@ -12031,11 +12031,14 @@ exports.getStats = async (req, res) => {
 exports.updateShipmentStatus = async (req, res) => {
   try {
 
+    const staff = req.user.isInternalStaff === true;
+    const admin = staff ? require("../middleware/permissionAccess").hasPermission(req.user,"shipment","edit") : isCargoMateAdmin(req);
+    if(staff && !admin)return res.status(403).json({message:"Shipment edit permission required"});
     const mappedUserId =
       req.user.mappedUserId || req.user._id;
 
     const query =
-      isCargoMateAdmin(req)
+      admin
         ? {
             _id: req.params.id
           }
@@ -12056,6 +12059,7 @@ exports.updateShipmentStatus = async (req, res) => {
     const currentStatus = shipment.shipmentStatus;
     const nextStatus = req.body.status;
 
+    if (!admin && nextStatus !== "Submitted") return res.status(403).json({message:"Admin permission required"});
     if (!canMoveToStatus(currentStatus, nextStatus)) {
       return res.status(400).json({
         status: 0,
@@ -12065,7 +12069,7 @@ exports.updateShipmentStatus = async (req, res) => {
 
     if (
       nextStatus === "Approved" &&
-      !isCargoMateAdmin(req)
+      !admin
     ) {
       return res.status(403).json({
         status: 0,
@@ -12074,15 +12078,21 @@ exports.updateShipmentStatus = async (req, res) => {
     }
 
     shipment.shipmentStatus = nextStatus;
+    if(nextStatus==="Approved") shipment.approvalStatus="Approved";
+    if (ShipmentTracking.schema.path("status").enumValues.includes(nextStatus)) shipment.trackingStatus = ["Delivered","Closed"].includes(nextStatus)?"Completed":"Tracking Active";
     shipment.lastStatusUpdatedAt = new Date();
 
     shipment.statusHistory.push({
       status: nextStatus,
       updatedBy: req.user._id,
-      remarks: `Status changed from ${currentStatus} to ${nextStatus}`
+      remarks: String(req.body.remarks || `Status changed from ${currentStatus} to ${nextStatus}`)
     });
 
     await shipment.save();
+    if (ShipmentTracking.schema.path("status").enumValues.includes(nextStatus)) {
+      await ShipmentTracking.updateMany({shipmentId:shipment._id,current:true},{$set:{current:false}});
+      await ShipmentTracking.create({shipmentId:shipment._id,status:nextStatus,remarks:String(req.body.remarks||""),updatedBy:req.user._id,current:true});
+    }
 
     await Activity.create({
       userId: req.user._id,
@@ -12774,3 +12784,17 @@ return res.status(200).json({
       });
     }
   };
+exports.deleteOwnedShipment = async (req,res) => {
+ try {
+  if (!isCargoMateB2B(req) || req.user.isInternalStaff) return res.status(403).json({message:'Only shipment owners may delete shipments'});
+  const owner=req.user.mappedUserId||req.user._id;
+  const shipment=await Shipment.findOne({_id:req.params.id,userId:owner});
+  if(!shipment)return res.status(404).json({message:'Shipment not found'});
+  const eligible=['Draft','Submitted','Approved'];
+  if(!eligible.includes(shipment.shipmentStatus)||shipment.invoiceId||shipment.invoice?.invoiceNumber||['Generated','Sent'].includes(shipment.invoiceStatus)||['Accepted'].includes(shipment.quotationStatus)||Number(shipment.paidAmount)>0||['Paid','Partially Paid'].includes(shipment.paymentStatus)||await TradeInvoice.exists({shipment:shipment._id})||await require('../models/AdminInvoice').exists({shipmentId:shipment._id})||await B2BQuotation.exists({shipmentId:shipment._id,status:'Accepted'}))return res.status(409).json({message:'Shipment has protected financial or operational records and cannot be deleted.'});
+  const removed=await Shipment.findOneAndDelete({_id:shipment._id,userId:owner,shipmentStatus:shipment.shipmentStatus,updatedAt:shipment.updatedAt});
+  if(!removed)return res.status(409).json({message:'Shipment changed; refresh and try again.'});
+  await Promise.all([ShipmentDocument,ShipmentTracking,ShipmentParty,ShipmentCost,B2BQuotation].map(Model=>Model.deleteMany({shipmentId:shipment._id})));
+  return res.json({status:1,message:'Shipment permanently deleted'});
+ }catch(e){return res.status(500).json({message:e.message});}
+};

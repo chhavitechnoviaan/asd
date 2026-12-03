@@ -928,6 +928,7 @@ import PlanSummary from "../../components/userComponent/PlanSummary";
 
 
 export default function ShipmentPlanning({setActiveTab: setParentActiveTab, accountType = "user" }) {
+  const [formVersion, setFormVersion] = useState(0);
   const [activeTab, setActiveTab] = useState(1);
   const [mainTab, setMainTab] = useState("Shipment Planning")
   const [savePlan, setSavePlan] = useState(false)
@@ -1668,7 +1669,7 @@ useEffect(() => {
       
        {shipment === "shipment" && (
                      <div>
-                       <Shipment accountType={accountType} isAdmin={false} setActiveTab={setMainTab} setShipment={setShipment} currentTab={"Shipment Planning"} />
+                       <Shipment key={formVersion} onCancel={accountType === "b2b" ? () => setFormVersion(v => v + 1) : undefined} accountType={accountType} isAdmin={false} setActiveTab={setMainTab} setShipment={setShipment} currentTab={"Shipment Planning"} />
                      </div>
               )}
       {bookShipment && (<BookShipment onClose={() => setBookShipment(false)} />)}

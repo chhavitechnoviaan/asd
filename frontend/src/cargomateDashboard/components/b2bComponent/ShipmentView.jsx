@@ -87,7 +87,7 @@
 
 //   if (loading) {
 //     return (
-//       <div className="fixed inset-0 z-50 bg-[#F8FAFC] flex items-center justify-center">
+//       <div className="min-h-[50vh] w-full flex items-center justify-center">
 //         <div className="text-center">
 //           <div className="w-9 h-9 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-3" />
 //           <p className="text-sm text-slate-500">Loading shipment details...</p>
@@ -122,7 +122,7 @@
 //   const importer = parties.importer || {};
 
 //   return (
-//     <div className="fixed inset-0 z-50 bg-[#F8FAFC] overflow-y-auto p-4 sm:p-6 lg:p-8">
+//     <div className="w-full min-w-0 p-1 sm:p-3 lg:p-4">
 //       <div className="max-w-7xl mx-auto">
 
 //         {/* HEADER */}
@@ -662,7 +662,7 @@ const ViewShipment = ({ shipmentId, onBack, onEdit }) => {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-50 bg-[#F8FAFC] flex items-center justify-center">
+      <div className="min-h-[50vh] w-full flex items-center justify-center">
         <div className="text-center">
           <div className="w-10 h-10 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm text-slate-500">
@@ -675,7 +675,7 @@ const ViewShipment = ({ shipmentId, onBack, onEdit }) => {
 
   if (error || !details) {
     return (
-      <div className="fixed inset-0 z-50 bg-[#F8FAFC] p-6">
+      <div className="w-full min-h-[50vh] p-2 sm:p-4">
         <button
           onClick={onBack}
           className="flex items-center gap-2 text-sm font-semibold text-slate-600 mb-6"
@@ -727,7 +727,7 @@ const ViewShipment = ({ shipmentId, onBack, onEdit }) => {
   const canEditShipment = isDraftStatus(details);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#F8FAFC] overflow-y-auto p-4 sm:p-6 lg:p-8">
+    <div className="w-full min-w-0 p-1 sm:p-3 lg:p-4">
       <div className="max-w-7xl mx-auto">
 
         {/* HEADER */}

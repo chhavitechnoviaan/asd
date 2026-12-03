@@ -30,6 +30,7 @@ exports.createQuotation = async (req, res) => {
      charges,
      discount,
      tax,
+     gstRate, gstType,
      currency,
      validFrom,
      validUntil,
@@ -93,7 +94,7 @@ exports.createQuotation = async (req, res) => {
      : [];
 
    const normalizedDiscount = Number(discount || 0);
-   const normalizedTax = Number(tax || 0);
+   let normalizedTax = Number(tax || 0);
    const normalizedFreightQuote = Number(freightQuote || 0);
 
    if (
@@ -115,7 +116,9 @@ exports.createQuotation = async (req, res) => {
      0
    );
 
-   const totalAmount = subtotal - normalizedDiscount + normalizedTax;
+   if (normalizedDiscount > subtotal || (gstRate !== undefined && (!Number.isFinite(Number(gstRate)) || Number(gstRate)<0 || Number(gstRate)>100 || !['none','split','igst'].includes(gstType)))) return res.status(400).json({success:false,message:'Invalid discount or GST'});
+   if (gstRate !== undefined) normalizedTax = gstType === 'none' ? 0 : Math.round((subtotal-normalizedDiscount)*Number(gstRate))/100;
+   const totalAmount = Math.round((subtotal - normalizedDiscount + normalizedTax)*100)/100;
 
    const quotation = await Quotation.create({
      shipmentId,
@@ -125,9 +128,10 @@ exports.createQuotation = async (req, res) => {
      subtotal,
      discount: normalizedDiscount,
      tax: normalizedTax,
+     gstRate, gstType,
      totalAmount,
      currency: currency || "INR",
-     freightQuote: normalizedFreightQuote,
+     freightQuote: subtotal,
      validFrom,
      validUntil,
      notes,
@@ -610,6 +614,7 @@ exports.updateQuotationCharges = async (req, res) => {
      });
    }
 
+   if (quotation.status !== "Draft") return res.status(409).json({success:false,message:"Only draft quotations can be edited"});
    // Validate and normalize charges
    const updatedCharges = charges.map((charge) => {
      const name = String(charge.name || "").trim();
@@ -638,7 +643,9 @@ exports.updateQuotationCharges = async (req, res) => {
    );
 
    const discount = Number(quotation.discount || 0);
-   const tax = Number(quotation.tax || 0);
+   const tax = quotation.gstRate == null ? Number(quotation.tax || 0) : quotation.gstType === "none" ? 0 : Math.round((subtotal-discount)*quotation.gstRate)/100;
+   if(discount>subtotal) return res.status(400).json({success:false,message:"Discount exceeds subtotal"});
+   quotation.tax=tax; quotation.freightQuote=subtotal;
 
    quotation.charges = updatedCharges;
    quotation.subtotal = subtotal;

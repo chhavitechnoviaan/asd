@@ -3050,12 +3050,13 @@ exports.downloadReplyAttachment = async (req,res) => {
     const role = getUserRole(req.user);
     const ticket = await SupportTicket.findOne(role === "admin" ? {_id:req.params.id} : {_id:req.params.id,userId:req.user._id});
     if (!ticket) return res.status(404).json({message:"Ticket not found"});
-    const reply = ticket.replies.id(req.params.replyId);
+    const reply = req.params.replyId ? ticket.replies.id(req.params.replyId) : ticket;
     if (!reply?.attachment) return res.status(404).json({message:"Attachment not found"});
-    const file = path.join(require("../utils/storage").directory("support-replies"),path.basename(reply.attachment));
+    const file = path.join(require("../utils/storage").directory(req.params.replyId ? "support-replies" : "documents"),path.basename(reply.attachment));
     if (!fs.existsSync(file)) return res.status(404).json({message:"File missing"});
-    res.type(reply.attachmentMime || "application/octet-stream");
-    res.setHeader("Content-Disposition",`inline; filename="${String(reply.attachmentName||"attachment").replace(/["\r\n]/g,"")}"`);
+    res.setHeader("X-Content-Type-Options","nosniff");
+    res.type("application/octet-stream");
+    res.setHeader("Content-Disposition",`attachment; filename="${String(reply.attachmentName||"attachment").replace(/["\r\n]/g,"")}"`);
     fs.createReadStream(file).pipe(res);
   } catch(e) { if(!res.headersSent)res.status(500).json({message:"Unable to open attachment"}); }
 };

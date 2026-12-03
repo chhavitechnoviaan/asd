@@ -10861,7 +10861,7 @@ export default function UserDashboard({ profileMode = false }) {
       )}
       <header className="fixed top-0 w-full z-30 pr-3 bg-white border-b border-gray-200     py-0 flex items-center gap-3  ">
         <button
-          className="p-1.5 pl-4 rounded-md hover:bg-gray-100 text-gray-600"
+          className="p-1.5 ml-2 shrink-0 rounded-md hover:bg-gray-100 text-gray-600"
           title="Toggle dashboard sidebar"
           aria-label="Toggle dashboard sidebar"
           onClick={() => {
@@ -10872,10 +10872,11 @@ export default function UserDashboard({ profileMode = false }) {
           <MdMenu size={18} />
         </button>
 
-        <div className="lg:flex items-center sm:w-60 hidden justify-center gap-2 px-4 py-2">
+        <div className="hidden lg:flex items-center justify-start shrink-0 py-2 mr-20">
           <img
             src={siteBranding.systemLogo || logo}
-            className="h-10 cursor-pointer"
+            alt="ASD CargoMate"
+            className="h-10 w-auto max-w-[150px] object-contain cursor-pointer"
             onClick={() => navigate("/")}
           />
         </div>
@@ -11001,7 +11002,8 @@ export default function UserDashboard({ profileMode = false }) {
               : "cm-workspace cm-theme-intelligence"
           }
         >
-          {profileMode ? (
+          {!profileMode && activeAdLocation && ["Subscription", "Notifications"].includes(activeTab) && <DashboardAdPlacement location={activeAdLocation} layout="banner" />}
+{profileMode ? (
             <AccountProfile embedded />
           ) : (
             <>

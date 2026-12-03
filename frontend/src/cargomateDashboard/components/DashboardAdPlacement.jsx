@@ -1303,6 +1303,7 @@ const getImageUrl = (image) => {
   return `${API_ORIGIN}${image.startsWith("/") ? "" : "/"}${image}`;
 };
 
+import { adDimensions } from "../utils/adDimensions";
 export default function DashboardAdPlacement({
   location,
   layout = "stack",
@@ -1391,7 +1392,7 @@ export default function DashboardAdPlacement({
   const content = (
     <div
       key={imageKey}
-      style={backgroundStyle}
+      style={{...backgroundStyle,aspectRatio:adDimensions(location,layout).join(" / ")}}
       className={`group relative isolate flex w-full min-w-0 items-center overflow-hidden rounded-xl ${heightClass} ${
         isBanner ? "shadow-md" : "shadow-sm transition-shadow duration-300 hover:shadow-lg"
       }`}
@@ -1402,7 +1403,7 @@ export default function DashboardAdPlacement({
           alt=""
           aria-hidden="true"
           loading="lazy"
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
+          className="absolute inset-0 -z-10 h-full w-full object-contain"
           onError={() =>
             setFailedImages((previous) => ({ ...previous, [imageKey]: true }))
           }

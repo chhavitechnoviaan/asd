@@ -1,16 +1,8 @@
-const MasterCategory = require("../models/MasterCategory");
-exports.getCategories = async (req, res) => {
-  const data = await MasterCategory.find();
-  res.json({ status: 1, data });
-};
-exports.createCategory = async (req, res) => {
-  const { name, key, prefix } = req.body;
-
-  const data = await MasterCategory.create({
-    name,
-    key,
-    prefix
-  });
-
-  res.json({ status: 1, data });
-};
+const MasterCategory=require('../models/MasterCategory');
+const MasterItem=require('../models/MasterItem');
+const HSCode=require('../models/HSCode');
+const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+exports.getCategories=async(req,res)=>{try{res.json({status:1,data:await MasterCategory.find()});}catch(e){res.status(500).json({message:e.message});}};
+exports.createCategory=async(req,res)=>{try{const {key,prefix}=req.body;const name=String(req.body.name||'').trim();if(!name||!key||!prefix)return res.status(400).json({message:'Name, key and prefix required'});if(await MasterCategory.exists({$or:[{key},{name:new RegExp('^'+escape(name)+'$','i')}]}))return res.status(409).json({message:'Category already exists'});res.json({status:1,data:await MasterCategory.create({name,key,prefix})});}catch(e){res.status(400).json({message:e.message});}};
+exports.updateCategory=async(req,res)=>{try{const changes={};if(req.body.name!==undefined){changes.name=String(req.body.name).trim();if(!changes.name)return res.status(400).json({message:'Name required'});if(await MasterCategory.exists({_id:{$ne:req.params.id},name:new RegExp('^'+escape(changes.name)+'$','i')}))return res.status(409).json({message:'Duplicate category'});}if(req.body.status!==undefined)changes.status=req.body.status;const data=await MasterCategory.findByIdAndUpdate(req.params.id,changes,{new:true,runValidators:true});if(!data)return res.status(404).json({message:'Not found'});res.json({status:1,data});}catch(e){res.status(400).json({message:e.message});}};
+exports.deleteCategory=async(req,res)=>{try{if(await HSCode.exists({category:req.params.id})||await MasterItem.exists({categoryId:req.params.id}))return res.status(409).json({message:'Category is in use; deactivate instead'});const data=await MasterCategory.findByIdAndDelete(req.params.id);if(!data)return res.status(404).json({message:'Not found'});res.json({status:1});}catch(e){res.status(400).json({message:e.message});}};

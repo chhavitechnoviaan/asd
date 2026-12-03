@@ -776,51 +776,18 @@ exports.sendInvoice = async (req, res) => {
 // PUT /trade-invoices/:id/status
 // ==========================================
 
-exports.updateInvoiceStatus = async (req, res) => {
-  try {
-    const { status } = req.body;
-    const allowedStatuses = ["Paid", "Pending", "Overdue", "Cancelled"];
-
-    if (!allowedStatuses.includes(status)) {
-      return res.status(400).json({
-        status: 0,
-        message: `Invalid invoice status. Allowed: ${allowedStatuses.join(", ")}`,
-      });
-    }
-
-    const scope = await getInvoiceScope(req);
-    const invoice = await TradeInvoice.findOne({ _id: req.params.id, ...scope });
-
-    if (!invoice) {
-      return res.status(404).json({ status: 0, message: "Invoice not found." });
-    }
-
-    if (!isAdmin(req) && status !== "Paid") {
-      return res.status(403).json({
-        status: 0,
-        message: "Customers can only mark an invoice as Paid through the payment flow.",
-      });
-    }
-
-    invoice.status = status;
-    await invoice.save();
-
-    if (status === "Paid" && invoice.shipment) {
-      await Shipment.findByIdAndUpdate(invoice.shipment, {
-        paymentStatus: "Paid",
-        paidAmount: invoice.totalAmount,
-        balanceAmount: 0,
-        workflowStatus: "Invoice Paid",
-      });
-    }
-
-    return res.json({
-      status: 1,
-      message: "Invoice status updated successfully.",
-      data: invoice,
-    });
-  } catch (error) {
-    console.error("UPDATE INVOICE STATUS ERROR:", error);
-    return res.status(500).json({ status: 0, message: error.message });
-  }
+exports.updateInvoiceStatus = async (req,res)=>{
+ try {
+  const staff=req.user.isInternalStaff; if(staff ? !require('../middleware/permissionAccess').hasPermission(req.user,'shipment','edit') : !isAdmin(req))return res.status(403).json({message:'Payment recording requires admin permission'});
+  const {status,method,reference,paidAt,remarks}=req.body;
+  if(status!=='Paid'||!['Bank Transfer','UPI','Cash','Cheque','Other'].includes(method)||!paidAt||!Number.isFinite(Date.parse(paidAt))||new Date(paidAt)>new Date()|| (method!=='Cash'&&!String(reference||'').trim()))return res.status(400).json({message:'Valid full payment details required'});
+  const old=await TradeInvoice.findById(req.params.id);if(!old)return res.status(404).json({message:'Invoice not found'});
+  const amount=Number(old.totalAmount||old.invoiceValue);if(!Number.isFinite(amount)||amount<=0)return res.status(400).json({message:'Invalid invoice amount'});
+  const invoice=await TradeInvoice.findOneAndUpdate({_id:old._id,status:{$in:['Pending','Overdue']}},{$set:{status:'Paid',paymentMode:method,paymentRecord:{amount,method,reference:String(reference||'').trim(),paidAt:new Date(paidAt),remarks:String(remarks||''),recordedBy:req.user._id}}},{new:true,runValidators:true});
+  if(!invoice)return res.status(409).json({message:'Invoice already paid or not payable'});
+  if(invoice.shipment)await Shipment.updateOne({_id:invoice.shipment},{$set:{paymentStatus:'Paid',paidAmount:amount,balanceAmount:0,workflowStatus:'Invoice Paid'}});
+  await require('../services/actionNotification').notifyAction({userId:invoice.userId,title:'Invoice payment recorded',message:`Invoice ${invoice.invoiceNumber} paid: ${invoice.currency} ${amount}`,type:'Shipment',relatedId:invoice._id,eventKey:`invoice:${invoice._id}:paid`});
+  await require('../services/adminActivity').recordAdminActivity({title:'Invoice payment recorded',message:`Invoice ${invoice.invoiceNumber} marked paid by ${req.user.name||'Admin'}`,module:'shipment',relatedId:invoice._id,eventKey:`invoice:${invoice._id}:paid`});
+  return res.json({status:1,data:invoice,message:'Payment recorded'});
+ }catch(e){return res.status(500).json({message:e.message});}
 };

@@ -11,3 +11,5 @@ export const glassAlert = (icon, title, text = "") => Swal.fire({
 });
 export const glassSuccess = (title, text) => glassAlert("success", title, text);
 export const glassError = (title, text) => glassAlert("error", title, text);
+
+export const glassToast = (title) => Swal.fire({toast:true, position:"top-end", icon:"success", title, showConfirmButton:false, timer:1800, timerProgressBar:true, backdrop:false});

@@ -59,6 +59,7 @@ exports.getUsers = async (req, res) => {
       const users = await User.find(query)
       .select("-password")
       .populate("roleId", "name")
+      .sort({createdAt:-1,_id:-1})
       .skip((page - 1) * limit)
       .limit(Number(limit));
       
@@ -202,27 +203,27 @@ res.json({
 
 exports.resetUserPassword = async (req, res) => {
   try {
-    const { password } = req.body;
+    const { password, reason } = req.body;
 
-    if (!password) {
+    if (typeof password!=="string" || password.length<12 || Buffer.byteLength(password)>72 || !String(reason||"").trim()) {
       return res.status(400).json({
         status: 0,
-        message: "Password required"
+        message: "Password (12–72 bytes) and reason required"
       });
     }
-    const regex = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
+    const regex = /^[\s\S]{12,}$/;
     if (!regex.test(password)) {
       return res.status(400).json({
         status: 0,
-        message: "Password must be 8 chars, 1 uppercase, 1 number"
+        message: "Password must contain at least 12 characters"
       });
     }
 
     const hashed = await bcrypt.hash(password, 10);
 
-    await User.findByIdAndUpdate(req.params.id, {
-      password: hashed
-    });
+    const role=await Role.findOne({name:/^user$/i});
+    const target=role && await User.findOneAndUpdate({_id:req.params.id,roleId:role._id,isInternalStaff:{$ne:true}},{$set:{password:hashed},$inc:{sessionVersion:1}});
+    if(!target)return res.status(404).json({message:"Customer user not found"});
 
     await require('../services/businessNotification').business(req,{userId:req.params.id,title:'Password reset',message:`Your password was reset by staff. Contact support if unexpected.`,type:'User',admin:true});
 res.json({

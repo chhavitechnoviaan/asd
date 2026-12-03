@@ -60,7 +60,7 @@ export default function FeatureQuotaGate({feature, data, onUpgrade, children}) {
         <div className="mx-auto h-14 w-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl" aria-hidden="true">🔒</div>
         <h2 className="text-xl font-bold text-[#101827] mt-5">{featureName} unavailable</h2>
         <p className="mt-3 text-sm text-slate-600 leading-6">
-          {noSubscription ? "Choose a subscription to access this feature." : notIncluded ? "This feature is not included in your current plan." : `You've used ${entry.used} of ${entry.limit} monthly requests. Your quota resets next billing cycle.`}
+          {noSubscription ? "Choose a subscription to access this feature." : notIncluded ? "This feature is not included in your current plan." : `You've used ${entry.used} of ${entry.limit} ${data?.usagePeriod || "monthly"} requests. Your quota resets next billing cycle.`}
         </p>
         {data?.subscription?.planId?.name && <p className="mt-3 text-xs font-semibold text-teal-700">Current plan: {data.subscription.planId.name}</p>}
         <button type="button" onClick={onUpgrade} className="mt-6 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] transition text-white px-7 py-3 text-sm font-semibold">View & Upgrade Plans</button>
@@ -80,7 +80,7 @@ export function SidebarQuota({data,onUpgrade}) {
     <div className="rounded-xl bg-[#172A4F] p-3 text-white shadow-sm border border-white/10">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold text-sm">AI Chatbot Usage</h3>
-        <span className="text-[10px] rounded-full bg-white/10 px-2 py-1 text-slate-200">Monthly</span>
+        <span className="text-[10px] rounded-full bg-white/10 px-2 py-1 text-slate-200">{data?.usagePeriod === "yearly" ? "Yearly" : "Monthly"}</span>
       </div>
       <p className="text-xs text-slate-300 mt-2">{subscription?.planId?.name || (testing ? "Free Testing" : "No Active Plan")}</p>
       <div className="rounded-lg bg-[#1149AA] p-2.5 mt-2">

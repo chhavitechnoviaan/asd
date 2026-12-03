@@ -13448,7 +13448,7 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 import { saveShipmentPrefill } from "../../utils/shipmentPrefill";
 import CountryAutocomplete from "../../../components/CountryAutocomplete";
   
-  import { useEffect, useState } from "react";
+  import { useEffect, useState, useRef } from "react";
   import {
     FiArrowLeft,
     FiSave,
@@ -13759,18 +13759,7 @@ import CountryAutocomplete from "../../../components/CountryAutocomplete";
     const [apiError, setApiError] = useState("");
     // Keep Report Information hidden until the user completes a search in this session.
     const [hasSearched, setHasSearched] = useState(false);
-    const [reportInfo, setReportInfo] = useState(() => {
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem(
-            `cargomate_incentive_reports_${getIncentiveUserScope()}`,
-          ) || "[]",
-        );
-        return saved[0] || null;
-      } catch {
-        return null;
-      }
-    });
+    const [reportInfo, setReportInfo] = useState(null);
     const [auditEntries, setAuditEntries] = useState(() => {
       try {
         return JSON.parse(
@@ -13798,7 +13787,21 @@ import CountryAutocomplete from "../../../components/CountryAutocomplete";
       );
     }, [auditEntries]);
 
+    const requestVersion = useRef(0);
+    const openNewSearch = () => {
+      requestVersion.current += 1;
+      setSearch({ ...emptySearch });
+      setApiResults(null);
+      setApiError("");
+      setApiLoading(false);
+      setHasSearched(false);
+      setReportInfo(null);
+      setShowDetails(false);
+      setCopied(false);
+      setShowPopup(true);
+    };
     const runIncentiveCheck = async (data) => {
+      const version = ++requestVersion.current;
       setApiLoading(true);
       setApiError("");
       setApiResults(null);
@@ -13830,6 +13833,7 @@ import CountryAutocomplete from "../../../components/CountryAutocomplete";
 
         // Swagger: GET /incentives/estimate with only its six documented query parameters.
         const estimateResponse = await estimateIncentives(payload);
+        if (version !== requestVersion.current) return;
         const results = {
           estimate: estimateResponse?.data ?? estimateResponse,
           meis: null, // MEIS is a separate endpoint requiring an explicit rate.
@@ -13878,21 +13882,8 @@ import CountryAutocomplete from "../../../components/CountryAutocomplete";
           createdAt: generatedAt,
         };
         setAuditEntries((prev) => [entry, ...prev].slice(0, 50));
-        if (estimate.status === "rejected" || meis.status === "rejected") {
-          setApiError(
-            [
-              estimate.status === "rejected"
-                ? `Incentive estimate failed: ${estimate.reason?.message || "request failed"}`
-                : "",
-              meis.status === "rejected"
-                ? `MEIS estimate failed: ${meis.reason?.message || "request failed"}`
-                : "",
-            ]
-              .filter(Boolean)
-              .join(" · "),
-          );
-        }
       } catch (err) {
+        if (version !== requestVersion.current) return;
         setApiError(
           err?.response?.data?.detail ||
             err?.response?.data?.message ||
@@ -13900,7 +13891,7 @@ import CountryAutocomplete from "../../../components/CountryAutocomplete";
             "Unable to calculate incentives.",
         );
       } finally {
-        setApiLoading(false);
+        if (version === requestVersion.current) setApiLoading(false);
       }
     };
 
@@ -14091,7 +14082,7 @@ import CountryAutocomplete from "../../../components/CountryAutocomplete";
               </button> */}
                   <button
                     type="button"
-                    onClick={() => setShowPopup(true)}
+                    onClick={openNewSearch}
                     className="flex items-center gap-1.5 border border-teal-500 bg-white hover:bg-teal-50 text-teal-700 text-xs font-semibold px-3 py-1.5 rounded-lg"
                   >
                     <FiDatabase size={12} /> Your Search

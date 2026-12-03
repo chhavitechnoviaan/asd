@@ -1163,7 +1163,7 @@
 // // // // // //           )}
 
 // // // // // //           {/* //  {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // // // // //           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // // // // //           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // // // //           //  {activeNav === "Country Rules" && may("countryRules") && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // // // //           //  {activeNav === "DGFT Schemes" && may("dgftSchemes") && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -1174,7 +1174,7 @@
 // // // // // //           //  {activeNav === "AI Assistant" && may("aiAssistant") && <AiAssistant permissions={staffAccess?.aiAssistant ?? (staffAccess === null ? null : {})} /> } */}
 
 // // // // // //           {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // // // // //           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // // // // //           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // // // //           {activeNav === "Country Rules" && may("countryRules") && (
 // // // // // //             <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />
 // // // // // //           )}
@@ -1195,7 +1195,7 @@
 // // // // // //           )}
 
 // // // // // //           {/* //  {activeNav === "Master Data" && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // // // // //           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // // // // //           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // // // //           //  {activeNav === "Country Rules" && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // // // //           //  {activeNav === "DGFT Schemes" && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -2408,7 +2408,7 @@
 // // // // //           )}
 
 // // // // //           {/* //  {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // // // //           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // // // //           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // // //           //  {activeNav === "Country Rules" && may("countryRules") && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // // //           //  {activeNav === "DGFT Schemes" && may("dgftSchemes") && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -2419,7 +2419,7 @@
 // // // // //           //  {activeNav === "AI Assistant" && may("aiAssistant") && <AiAssistant permissions={staffAccess?.aiAssistant ?? (staffAccess === null ? null : {})} /> } */}
 
 // // // // //           {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // // // //           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // // // //           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // // //           {activeNav === "Country Rules" && may("countryRules") && (
 // // // // //             <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />
 // // // // //           )}
@@ -2440,7 +2440,7 @@
 // // // // //           )}
 
 // // // // //           {/* //  {activeNav === "Master Data" && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // // // //           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // // // //           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // // //           //  {activeNav === "Country Rules" && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // // //           //  {activeNav === "DGFT Schemes" && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -3652,7 +3652,7 @@
 // // // //           )}
 
 // // // //           {/* //  {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // // //           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // // //           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // //           //  {activeNav === "Country Rules" && may("countryRules") && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // //           //  {activeNav === "DGFT Schemes" && may("dgftSchemes") && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -3663,7 +3663,7 @@
 // // // //           //  {activeNav === "AI Assistant" && may("aiAssistant") && <AiAssistant permissions={staffAccess?.aiAssistant ?? (staffAccess === null ? null : {})} /> } */}
 
 // // // //           {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // // //           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // // //           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // //           {activeNav === "Country Rules" && may("countryRules") && (
 // // // //             <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />
 // // // //           )}
@@ -3684,7 +3684,7 @@
 // // // //           )}
 
 // // // //           {/* //  {activeNav === "Master Data" && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // // //           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // // //           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // //           //  {activeNav === "Country Rules" && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // // //           //  {activeNav === "DGFT Schemes" && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -4898,7 +4898,7 @@
 // // //           )}
 
 // // //           {/* //  {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // //           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // //           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // //           //  {activeNav === "Country Rules" && may("countryRules") && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // //           //  {activeNav === "DGFT Schemes" && may("dgftSchemes") && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -4909,7 +4909,7 @@
 // // //           //  {activeNav === "AI Assistant" && may("aiAssistant") && <AiAssistant permissions={staffAccess?.aiAssistant ?? (staffAccess === null ? null : {})} /> } */}
 
 // // //           {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // //           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // //           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // //           {activeNav === "Country Rules" && may("countryRules") && (
 // // //             <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />
 // // //           )}
@@ -4930,7 +4930,7 @@
 // // //           )}
 
 // // //           {/* //  {activeNav === "Master Data" && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// // //           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// // //           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // //           //  {activeNav === "Country Rules" && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // // //           //  {activeNav === "DGFT Schemes" && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -6153,7 +6153,7 @@
 // //           )}
 
 // //           {/* //  {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// //           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// //           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // //           //  {activeNav === "Country Rules" && may("countryRules") && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // //           //  {activeNav === "DGFT Schemes" && may("dgftSchemes") && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -6164,7 +6164,7 @@
 // //           //  {activeNav === "AI Assistant" && may("aiAssistant") && <AiAssistant permissions={staffAccess?.aiAssistant ?? (staffAccess === null ? null : {})} /> } */}
 
 // //           {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// //           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// //           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // //           {activeNav === "Country Rules" && may("countryRules") && (
 // //             <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />
 // //           )}
@@ -6185,7 +6185,7 @@
 // //           )}
 
 // //           {/* //  {activeNav === "Master Data" && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-// //           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+// //           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // //           //  {activeNav === "Country Rules" && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 // //           //  {activeNav === "DGFT Schemes" && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -7409,7 +7409,7 @@
 //           )}
 
 //           {/* //  {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-//           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+//           //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 //           //  {activeNav === "Country Rules" && may("countryRules") && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 //           //  {activeNav === "DGFT Schemes" && may("dgftSchemes") && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -7420,7 +7420,7 @@
 //           //  {activeNav === "AI Assistant" && may("aiAssistant") && <AiAssistant permissions={staffAccess?.aiAssistant ?? (staffAccess === null ? null : {})} /> } */}
 
 //           {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-//           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+//           {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 //           {activeNav === "Country Rules" && may("countryRules") && (
 //             <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />
 //           )}
@@ -7441,7 +7441,7 @@
 //           )}
 
 //           {/* //  {activeNav === "Master Data" && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-//           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+//           //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 //           //  {activeNav === "Country Rules" && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
 //           //  {activeNav === "DGFT Schemes" && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -8690,7 +8690,7 @@ const adminOnlyModules = new Set([
           )}
 
           {/* //  {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-          //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+          //  {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
           //  {activeNav === "Country Rules" && may("countryRules") && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
           //  {activeNav === "DGFT Schemes" && may("dgftSchemes") && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 
@@ -8701,7 +8701,7 @@ const adminOnlyModules = new Set([
           //  {activeNav === "AI Assistant" && may("aiAssistant") && <AiAssistant permissions={staffAccess?.aiAssistant ?? (staffAccess === null ? null : {})} /> } */}
 
           {activeNav === "Master Data" && may("masterData") && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-          {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+          {activeNav === "HS Rules" && may("hsRules") && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
           {activeNav === "Country Rules" && may("countryRules") && (
             <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />
           )}
@@ -8722,7 +8722,7 @@ const adminOnlyModules = new Set([
           )}
 
           {/* //  {activeNav === "Master Data" && <MasterData permissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} />}
-          //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} />}
+          //  {activeNav === "HS Rules" && <HSRules permissions={staffAccess?.hsRules ?? (staffAccess === null ? null : {})} masterPermissions={staffAccess?.masterData ?? (staffAccess === null ? null : {})} countryPermissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
           //  {activeNav === "Country Rules" && <CountryRules permissions={staffAccess?.countryRules ?? (staffAccess === null ? null : {})} />}
           //  {activeNav === "DGFT Schemes" && <DGFTSchemes permissions={staffAccess?.dgftSchemes ?? (staffAccess === null ? null : {})} />}
 

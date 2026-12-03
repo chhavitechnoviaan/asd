@@ -7,7 +7,7 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 
 // // import { FaMagnifyingGlass } from "react-icons/fa6";
 // // import { CircleCheckBig } from "lucide-react";
-// // import { FiEdit } from "react-icons/fi";
+// // import { FiEdit, FiCreditCard } from "react-icons/fi";
 
 // // import {
 // //   PieChart,
@@ -763,7 +763,7 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 
 // //         {/* SEARCH AND FILTER */}
 
-// //         <div className="flex flex-col lg:flex-row gap-3 mb-6">
+// //         <div className="flex items-end gap-2 overflow-x-auto pb-3 mb-2"><div className="flex items-end gap-2 shrink-0">
 // //           <div className="flex items-center border border-gray-200 rounded-xl px-4 py-3 gap-3 bg-white focus-within:border-teal-500 transition-all flex-1">
 // //             <FaMagnifyingGlass className="text-gray-400 text-sm flex-shrink-0" />
 
@@ -1169,7 +1169,7 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 
 // import { FaMagnifyingGlass } from "react-icons/fa6";
 // import { CircleCheckBig } from "lucide-react";
-// import { FiEdit } from "react-icons/fi";
+// import { FiEdit, FiCreditCard } from "react-icons/fi";
 
 // import {
 //   PieChart,
@@ -1906,7 +1906,7 @@ import { createdDate, createdTime } from "../../../lib/accountCreated";
 
 //         {/* SEARCH AND FILTER */}
 
-//         <div className="flex flex-col lg:flex-row gap-3 mb-6">
+//         <div className="flex items-end gap-2 overflow-x-auto pb-3 mb-2"><div className="flex items-end gap-2 shrink-0">
 //           <div className="flex items-center border border-gray-200 rounded-xl px-4 py-3 gap-3 bg-white focus-within:border-teal-500 transition-all flex-1">
 //             <FaMagnifyingGlass className="text-gray-400 text-sm flex-shrink-0" />
 
@@ -2316,7 +2316,7 @@ import Swal from "sweetalert2";
 
 import { FaMagnifyingGlass } from "react-icons/fa6";
 import { CircleCheckBig } from "lucide-react";
-import { FiEdit } from "react-icons/fi";
+import { FiEdit, FiCreditCard } from "react-icons/fi";
 
 import {
   PieChart,
@@ -2433,6 +2433,7 @@ export default function VendorsPartners({ permissions=null }) {
   });
 
   const [search, setSearch] = useState("");
+ const [kyc,setKyc]=useState("");const [company,setCompany]=useState("");const [from,setFrom]=useState("");const [to,setTo]=useState("");const [page,setPage]=useState(1);
   const [statusFilter, setStatusFilter] =
     useState("All Status");
 
@@ -2605,7 +2606,7 @@ export default function VendorsPartners({ permissions=null }) {
             vendor.createdAt
           );
 
-          if (!canView) return <div role="alert" className="p-6 text-slate-600">You do not have permission to view partners.</div>;
+          
 
   return (
             vendorDate.getMonth() ===
@@ -2617,6 +2618,7 @@ export default function VendorsPartners({ permissions=null }) {
     }
   );
 
+  useEffect(()=>setPage(1),[search,statusFilter,typeFilter,kyc,company,from,to]);
   const filtered = vendors.filter((v) => {
     const query = search.toLowerCase().trim();
 
@@ -2650,9 +2652,11 @@ export default function VendorsPartners({ permissions=null }) {
     return (
       matchSearch &&
       matchStatus &&
-      matchType
+      matchType && (!kyc || (kyc==="Pending" ? !["verified","rejected"].includes(String(v.kycStatus).toLowerCase()) : String(v.kycStatus).toLowerCase()===kyc.toLowerCase())) && (!company || v.companyName===company) && (!from || new Date(v.createdAt)>=new Date(from)) && (!to || new Date(v.createdAt)<=new Date(to))
     );
-  });
+  }).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+ const pages=Math.max(1,Math.ceil(filtered.length/10));
+ useEffect(()=>{if(page>pages)setPage(pages)},[page,pages]);
 
   const handleViewVendor = async (user) => {
     try {
@@ -2741,6 +2745,7 @@ export default function VendorsPartners({ permissions=null }) {
       })
     : "-";
 
+  if (!canView) return <div role="alert">You do not have permission to view partners.</div>;
   return (
     <div className="min-h-screen bg-gray-50 p-1 sm:p-1">
       <div className="max-w-7xl mx-auto">
@@ -3054,7 +3059,7 @@ export default function VendorsPartners({ permissions=null }) {
 
         {/* SEARCH AND FILTER */}
 
-        <div className="flex flex-col lg:flex-row gap-3 mb-6">
+        <div className="flex items-end gap-2 overflow-x-auto pb-3 mb-2"><div className="flex items-end gap-2 shrink-0">
           <div className="flex items-center border border-gray-200 rounded-xl px-4 py-3 gap-3 bg-white focus-within:border-teal-500 transition-all flex-1">
             <FaMagnifyingGlass className="text-gray-400 text-sm flex-shrink-0" />
 
@@ -3076,8 +3081,7 @@ export default function VendorsPartners({ permissions=null }) {
             }
           >
             <option>All Types</option>
-            <option>Basic</option>
-            <option>Starter</option>
+            {[...new Set(vendors.map(v=>v.purchasedPlan||"Free"))].sort().map(p=><option key={p}>{p}</option>)}
           </select>
 
           <select
@@ -3093,7 +3097,7 @@ export default function VendorsPartners({ permissions=null }) {
           </select>
         </div>
 
-        {/* TABLE */}
+        <div className="flex items-end gap-2 shrink-0 text-xs"><label className="flex flex-col gap-1">Created from (local time)<input type="datetime-local" className="border rounded-lg p-2" value={from} onChange={e=>setFrom(e.target.value)} /></label><label className="flex flex-col gap-1">Created to (local time)<input type="datetime-local" className="border rounded-lg p-2" value={to} onChange={e=>setTo(e.target.value)} /></label><label>KYC status<select className="block w-full border rounded-lg p-2" value={kyc} onChange={e=>setKyc(e.target.value)}><option value="">All KYC statuses</option>{["Pending","Verified","Rejected"].map(v=><option key={v}>{v}</option>)}</select></label><label>Company<select className="block w-full border rounded-lg p-2" value={company} onChange={e=>setCompany(e.target.value)}><option value="">All companies</option>{[...new Set(vendors.map(v=>v.companyName).filter(Boolean))].sort().map(v=><option key={v}>{v}</option>)}</select></label><button type="button" className="border rounded-lg p-2" onClick={()=>{setFrom("");setTo("");setSearch("");setKyc("");setCompany("");setTypeFilter("All Types");setStatusFilter("All Status");}}>Reset filters</button></div></div>{/* TABLE */}
 
         {loading ? (
           <div className="text-center py-16 text-gray-400 text-sm">
@@ -3109,7 +3113,7 @@ export default function VendorsPartners({ permissions=null }) {
           </div>
         ) : (
           <div className="w-full overflow-x-auto rounded-xl border border-gray-100 bg-white px-6 py-4">
-            <table className="w-full text-[11px] min-w-[900px]">
+            <table className="w-full text-xs min-w-[1250px] [&_td]:px-3 [&_th]:px-3 [&_tr:hover]:bg-slate-50">
               <thead>
                 <tr className="text-sm text-[#081B6B] uppercase font-bold border-b border-slate-100">
                   <th className="text-left py-3">
@@ -3153,7 +3157,7 @@ export default function VendorsPartners({ permissions=null }) {
               </thead>
 
               <tbody className="divide-y divide-slate-50">
-                {filtered.map((user) => (
+                {filtered.slice((page-1)*10,page*10).map((user) => (
                   <tr
                     key={user._id}
                     className="text-xs"
@@ -3206,19 +3210,19 @@ export default function VendorsPartners({ permissions=null }) {
                     </td>
 
                     <td className="py-3 text-right">
-                      <div className="flex justify-end gap-2">{canEdit && <button onClick={()=>{setShowDetail(false);setVendorEdit({...user})}} className="inline-flex items-center gap-1 text-[#0D9488] text-xs border px-2 py-1 rounded-lg" title="Edit Partner profile"><FiEdit size={12}/> Edit</button>}{canDelete && <button onClick={()=>deactivateVendor(user)} className="text-red-600 text-xs border px-2 py-1 rounded-lg" title="Deactivate account">Deactivate</button>}<button type="button" disabled={!canChangePlan} title={canChangePlan ? "Change Plan" : "Change Plan permission required"} onClick={()=>setPlanCustomer(user)} className="rounded-lg border border-teal-200 px-2 py-1 text-xs text-teal-700 disabled:opacity-40 disabled:cursor-not-allowed">Change Plan</button>{!canEdit && !canDelete && !canChangePlan && <span className="text-xs text-slate-500">View only</span>}</div>
+                      <div className="flex justify-end gap-2">{(canEdit || permissions?.changePassword===true) && <button onClick={()=>{setShowDetail(false);setVendorEdit({...user})}} className="inline-flex items-center gap-1 text-[#0D9488] text-xs border px-2 py-1 rounded-lg" title="Edit Partner profile"><FiEdit size={12}/> Edit</button>}{canDelete && <button onClick={()=>deactivateVendor(user)} className="text-red-600 text-xs border px-2 py-1 rounded-lg" title="Deactivate account">Deactivate</button>}<button type="button" disabled={!canChangePlan} title={canChangePlan ? "Change Plan" : "Change Plan permission required"} onClick={()=>setPlanCustomer(user)} className="rounded-lg border border-teal-200 px-2 py-1 text-xs text-teal-700 disabled:opacity-40 disabled:cursor-not-allowed"><FiCreditCard size={18} aria-label="Change Plan"/></button>{!canEdit && !canDelete && !canChangePlan && <span className="text-xs text-slate-500">View only</span>}</div>
                     </td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table><div className="flex justify-between items-center py-4 text-xs"><span>Showing {(page-1)*10+1}–{Math.min(page*10,filtered.length)} of {filtered.length}</span><div className="flex gap-3 items-center"><button disabled={page===1} onClick={()=>setPage(p=>p-1)} className="border rounded px-3 py-2 disabled:opacity-40">Previous</button>{page} / {pages}<button disabled={page===pages} onClick={()=>setPage(p=>p+1)} className="border rounded px-3 py-2 disabled:opacity-40">Next</button></div></div>
           </div>
         )}
 
         {/* DETAILS SECTION - TABLE KE BAHAR AUR NEECHAY */}
 
         {canChangePlan && planCustomer && <CustomerPlanDialog customer={planCustomer} audience="b2b" onClose={()=>setPlanCustomer(null)} onUpdated={fetchB2BUsers} />}
-        {canEdit && vendorEdit && <div className="fixed inset-0 z-[80] bg-[#002259]/40 backdrop-blur-[5px] flex justify-end" onClick={()=>setVendorEdit(null)}>
+        {(canEdit || permissions?.changePassword===true) && vendorEdit && <div className="fixed inset-0 z-[80] bg-[#002259]/40 backdrop-blur-[5px] flex justify-end" onClick={()=>setVendorEdit(null)}>
           <aside onClick={e=>e.stopPropagation()} className="h-screen w-full sm:w-[485px] overflow-y-auto bg-gradient-to-b from-teal-50 via-white to-white border-l border-teal-100 p-7 shadow-2xl">
             <div className="flex items-start justify-between mb-6"><div><p className="text-xs font-bold uppercase tracking-widest text-teal-600">Partner ACCOUNT MANAGEMENT</p><h2 className="text-2xl font-bold text-[#002259]">Edit Partner</h2><p className="text-sm text-slate-500">Update account details and status</p></div><button type="button" onClick={()=>setVendorEdit(null)} className="rounded-xl bg-white border p-2 text-slate-700">✕</button></div>
             <div className="space-y-4 rounded-2xl bg-white/90 p-5 border border-teal-100 shadow-sm">
@@ -3227,7 +3231,7 @@ export default function VendorsPartners({ permissions=null }) {
               <label className="block text-sm font-medium text-slate-600">Account status<select value={String(vendorEdit.status||"active").toLowerCase()} onChange={e=>setVendorEdit(prev=>({...prev,status:e.target.value}))} className="mt-1 w-full p-3 border rounded-xl"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
               <p className="text-sm text-slate-600">Current purchased subscription: <strong>{vendorEdit.purchasedPlan ?? "No active purchased plan"}</strong></p>
               
-              <VendorPasswordReset key={vendorEdit._id || vendorEdit.id} vendorId={vendorEdit._id || vendorEdit.id} />
+              {(permissions===null || (canView && permissions?.changePassword===true)) && <VendorPasswordReset key={vendorEdit._id || vendorEdit.id} vendorId={vendorEdit._id || vendorEdit.id} />}
               <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#F4FBFA] p-4 text-xs text-slate-700">
                 {[ ["GST Number",vendorEdit.gstNumber||vendorEdit.gstin],["IEC Code",vendorEdit.importExportId?"Configured":"Not supplied"],
                    ["Business Type",vendorEdit.businessType],["Account Type",vendorEdit.accountType],

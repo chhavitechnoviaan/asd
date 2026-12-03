@@ -53,7 +53,7 @@ export default function GetStartedModal({ plan, onClose }) {
   });
   const [selectedAddOns, setSelectedAddOns] = useState({});
 
-  const included = plan._id ? Object.entries(plan.featureLimits||{}).map(([key,value])=>`${key.replace(/([A-Z])/g," $1")}: ${value}/month`) : getIncludedFeatures(plan.id);
+  const included = plan._id ? [...Object.entries(plan.featureLimits||{}).map(([key,value])=>`${key.replace(/([A-Z])/g," $1")}: ${value}/${plan.planType === "yearly" ? "year" : "month"}`), ...(plan.features||[])] : getIncludedFeatures(plan.id);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -385,7 +385,7 @@ export default function GetStartedModal({ plan, onClose }) {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-500">Billing Cycle</span>
-                      <span className="text-gray-900 font-medium">Monthly</span>
+                      <span className="text-gray-900 font-medium">{plan.planType === "yearly" ? "Yearly" : "Monthly"}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-500">Add-ons</span>

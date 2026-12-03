@@ -1581,7 +1581,7 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 // // // // //               </div>
 
 // // // // //               <div className=" text-white">
-// // // // //                 <h1 className="font-extrabold text-white text-2xl tracking-tight sm:text-3xl">
+// // // // //                 <h1 style={{ color: "#ffffff" }} className="font-extrabold !text-white text-2xl tracking-tight sm:text-3xl">
 // // // // //                   Shipment Database
 // // // // //                 </h1>
 // // // // //                 <p className="mt-1 text-xs text-blue-100 sm:text-sm">
@@ -5593,7 +5593,7 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 // //               </div>
 
 // //               <div className=" text-white">
-// //                 <h1 className="font-extrabold text-white text-2xl tracking-tight sm:text-3xl">
+// //                 <h1 style={{ color: "#ffffff" }} className="font-extrabold !text-white text-2xl tracking-tight sm:text-3xl">
 // //                   Shipment Database
 // //                 </h1>
 // //                 <p className="mt-1 text-xs text-blue-100 sm:text-sm">
@@ -6924,7 +6924,7 @@ import { appAlert, appConfirm, appPrompt } from "../../../lib/dialogs";
 //               </div>
 
 //               <div className=" text-white">
-//                 <h1 className="font-extrabold text-white text-2xl tracking-tight sm:text-3xl">
+//                 <h1 style={{ color: "#ffffff" }} className="font-extrabold !text-white text-2xl tracking-tight sm:text-3xl">
 //                   Shipment Database
 //                 </h1>
 //                 <p className="mt-1 text-xs text-white sm:text-sm">
@@ -8256,7 +8256,7 @@ export default function ShipmentDatabase() {
               </div>
 
               <div className=" text-white">
-                <h1 className="font-extrabold text-white text-2xl tracking-tight sm:text-3xl">
+                <h1 style={{ color: "#ffffff" }} className="font-extrabold !text-white text-2xl tracking-tight sm:text-3xl">
                   Shipment Database
                 </h1>
                 <p className="mt-1 text-xs text-white sm:text-sm">

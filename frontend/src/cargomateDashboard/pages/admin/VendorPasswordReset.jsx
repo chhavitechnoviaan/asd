@@ -10,7 +10,7 @@ export default function VendorPasswordReset({vendorId}) {
   const [error,setError]=useState("");
   const save=async(e)=>{
     e.preventDefault();setError("");setMessage("");
-    if(password.length<12 || password.length>128) return setError("Password must have 12–128 characters");
+    if(password.length<12 || new TextEncoder().encode(password).length>72) return setError("Password must have 12–72 bytes");
     if(password!==confirm)return setError("Passwords do not match");
     const confirmation = await Swal.fire({
       icon: "warning",
@@ -34,7 +34,7 @@ export default function VendorPasswordReset({vendorId}) {
   };
   return <form onSubmit={save} className="mt-4 space-y-3 rounded-xl border border-teal-100 bg-white p-4">
     <h4 className="text-sm font-semibold text-[#002259]">Change Partner Password</h4>
-    <p className="text-xs text-slate-500">Main Admin only. Password is never displayed and current sessions will be invalidated.</p>
+    <p className="text-xs text-slate-500">Authorized administrators only. Password is never displayed and current sessions will be invalidated.</p>
     <label className="block text-xs font-semibold">New Password<input required autoComplete="new-password" minLength={12} maxLength={128} type={visible?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 w-full rounded-lg border p-2" /></label>
     <label className="block text-xs font-semibold">Confirm Password<input required autoComplete="new-password" type={visible?"text":"password"} value={confirm} onChange={e=>setConfirm(e.target.value)} className="mt-1 w-full rounded-lg border p-2" /></label>
     <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={visible} onChange={e=>setVisible(e.target.checked)} /> Show passwords</label>
